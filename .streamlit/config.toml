@@ -45,7 +45,9 @@ buttonRadius = "0.5rem"
 showWidgetBorder = true
 showSidebarBorder = true
 
-paddingTop = "2rem"
+# `paddingTop` se deja en su valor por omision a proposito: es el hueco
+# que Streamlit reserva para su barra fija superior, y bajarlo esconde el
+# titulo de la pagina detras de ella.
 
 # La paleta de la guia, tambien para los graficos nativos de Streamlit
 # (los de `st.metric`, por ejemplo), para que no convivan dos cromaticas.

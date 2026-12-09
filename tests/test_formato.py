@@ -53,3 +53,33 @@ def test_ninguno_de_los_formatos_inventa_un_cero():
     """Sin dato, todos escriben un guion."""
     assert formato.entero(None) == formato.decimal(None) == "—"
     assert formato.moneda(None) == "—"
+
+
+@pytest.mark.parametrize(
+    ("entrada", "esperado"),
+    [
+        (0, "0"),
+        (999_999, "999\u2009999"),
+        (3_648_206, "3,6 M"),
+        (3_398_926_453, "3\u2009399 M"),
+        (None, "—"),
+    ],
+)
+def test_compacto(entrada, esperado):
+    """Una cifra grande se abrevia para que quepa en una tarjeta."""
+    assert formato.compacto(entrada) == esperado
+
+
+def test_compacto_usa_un_solo_sufijo():
+    """Nunca aparece una escala de dos letras.
+
+    "MM" significa millones en unos paises y miles de millones en otros,
+    y una cifra que se puede leer de dos formas no es una cifra.
+    """
+    for valor in (1e6, 1e9, 1e12):
+        assert "MM" not in formato.compacto(valor)
+
+
+def test_moneda_compacta_lleva_el_simbolo():
+    """El importe abreviado sigue diciendo en que moneda esta."""
+    assert formato.moneda_compacta(3_398_926_453) == "3\u2009399 M \u20bd"

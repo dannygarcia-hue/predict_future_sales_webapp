@@ -237,3 +237,24 @@ def test_el_historial_devuelve_un_valor_por_mes(panel):
     assert len(h["serie"]) == 12
     assert h["serie"][0] == 5.0
     assert h["serie"][2] == 0.0
+
+
+def test_el_indicador_de_tienda_lider_cabe_en_la_tarjeta(panel, tiendas):
+    """El valor es la ciudad, no el nombre entero de la tienda.
+
+    "Moscu - CC MEGA Tioply Stan II" no cabe a tamano de cifra y Streamlit
+    lo cortaria con puntos suspensivos. El nombre completo va en la linea
+    de debajo, donde si cabe.
+    """
+    lider = datos.kpis(panel, panel, tiendas)[-1]
+    assert lider["valor"] in set(tiendas["ciudad"])
+    assert lider["nota"].startswith(
+        tiendas.set_index("shop_id").loc[1, "nombre_es"]
+    )
+
+
+def test_las_cifras_grandes_se_piden_abreviadas(panel, tiendas):
+    """Unidades e ingresos usan el formato compacto, no el entero."""
+    indicadores = datos.kpis(panel, panel, tiendas)
+    assert indicadores[0]["formato"] == "compacto"
+    assert indicadores[1]["formato"] == "moneda_compacta"

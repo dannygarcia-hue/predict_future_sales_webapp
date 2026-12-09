@@ -17,6 +17,8 @@ from core import formato
 _ESCRITORES = {
     "entero": formato.entero,
     "moneda": formato.moneda,
+    "moneda_compacta": formato.moneda_compacta,
+    "compacto": formato.compacto,
     "texto": str,
 }
 
@@ -30,15 +32,42 @@ def dibujar(indicadores: list[dict]) -> None:
     columnas = st.columns(len(indicadores), gap="medium")
     for columna, indicador in zip(columnas, indicadores, strict=True):
         escribir = _ESCRITORES[indicador["formato"]]
+        delta = indicador["delta"]
+        # Una flecha hacia arriba sobre un "0,0 %" dice que subio, y no
+        # subio: sin filtros, el total comparado consigo mismo no se
+        # desvia. Se ensena la cifra sin flecha.
+        sin_cambio = delta is not None and abs(delta) < 0.05
         with columna:
             st.metric(
                 label=indicador["titulo"],
                 value=escribir(indicador["valor"]),
-                delta=formato.porcentaje(indicador["delta"]),
+                delta=formato.porcentaje(delta),
+                delta_arrow="off" if sin_cambio else "auto",
                 delta_description=indicador["nota"],
                 icon=indicador["icono"],
+                help=indicador.get("ayuda"),
                 chart_data=indicador["serie"] or None,
                 chart_type="area",
                 border=True,
                 height="stretch",
             )
+
+
+def nota(meses: int, filas: int) -> None:
+    """Explica, debajo de la fila, contra que se compara la variacion.
+
+    Sin esta linea, un "0,0 %" en las cuatro tarjetas parece un fallo. Es
+    lo correcto cuando no hay filtros puestos -- el total comparado
+    consigo mismo no se desvia -- pero eso hay que decirlo.
+
+    Args:
+        meses: Cuantos meses distintos entran en el filtro.
+        filas: Cuantas filas del panel entran en el filtro.
+    """
+    st.caption(
+        f"{meses} meses y {filas:,} registros en el filtro. La variacion "
+        "compara el subconjunto filtrado con el total historico, no con "
+        "el mes anterior: sin filtros puestos es cero por definicion.".replace(
+            ",", "\u2009"
+        )
+    )

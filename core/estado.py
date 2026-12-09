@@ -57,6 +57,7 @@ def agregados(
     return {
         "vacio": bool(filtrado.empty),
         "filas": len(filtrado),
+        "meses": int(filtrado["date_block_num"].nunique()),
         "kpis": datos.kpis(filtrado, d.panel, d.tiendas),
         "por_mes": datos.por_mes(filtrado, d.meses),
         "por_tienda": datos.por_tienda(filtrado, d.tiendas, tope),

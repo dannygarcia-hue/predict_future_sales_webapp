@@ -194,9 +194,10 @@ def kpis(
 
     Returns:
         Un diccionario por indicador, con `titulo`, `valor`, `formato`,
-        `delta`, `icono`, `nota` y `serie`.
+        `delta`, `icono`, `nota`, `ayuda` y `serie`.
     """
     nombres = dict(zip(tiendas["shop_id"], tiendas["nombre_es"], strict=False))
+    ciudades = dict(zip(tiendas["shop_id"], tiendas["ciudad"], strict=False))
 
     unidades = float(filtrado["unidades"].sum())
     ingresos = float(filtrado["ingresos"].sum())
@@ -226,30 +227,33 @@ def kpis(
     ]
 
     if filtrado.empty:
-        lider, peso = "sin datos", None
+        lider, ciudad, peso = "sin datos", "sin datos", None
     else:
         por_tienda = filtrado.groupby("shop_id")["unidades"].sum()
         mejor = int(por_tienda.idxmax())
         lider = nombres.get(mejor, str(mejor))
+        ciudad = ciudades.get(mejor, lider)
         peso = float(por_tienda.max() / unidades * 100) if unidades else None
 
     return [
         {
             "titulo": "Unidades vendidas",
             "valor": unidades,
-            "formato": "entero",
+            "formato": "compacto",
             "delta": variacion(unidades, unidades_total),
             "icono": ":material/shopping_cart:",
-            "nota": f"{n_meses} meses en el filtro",
+            "nota": "frente al total historico",
+            "ayuda": f"{unidades:,.0f} unidades en {n_meses} meses",
             "serie": serie_unidades,
         },
         {
             "titulo": "Ingresos",
             "valor": ingresos,
-            "formato": "moneda",
+            "formato": "moneda_compacta",
             "delta": variacion(ingresos, ingresos_total),
             "icono": ":material/payments:",
             "nota": "frente al total historico",
+            "ayuda": f"{ingresos:,.2f} rublos",
             "serie": serie_ingresos,
         },
         {
@@ -262,20 +266,26 @@ def kpis(
                 else None
             ),
             "icono": ":material/sell:",
-            "nota": "ingresos entre unidades",
+            "nota": "frente al precio medio historico",
+            "ayuda": "Ingresos entre unidades del subconjunto filtrado",
             "serie": serie_precio,
         },
         {
+            # El valor es la ciudad y no el nombre completo de la tienda:
+            # "Moscu - CC MEGA Tioply Stan II" no cabe a tamano de cifra y
+            # Streamlit lo cortaria con puntos suspensivos. El nombre
+            # entero va debajo, donde si cabe.
             "titulo": "Tienda con mas ventas",
-            "valor": lider,
+            "valor": ciudad,
             "formato": "texto",
             "delta": None,
             "icono": ":material/storefront:",
             "nota": (
-                f"concentra el {peso:.1f} % de las unidades filtradas"
+                f"{lider} · {peso:.1f} % de las unidades"
                 if peso is not None
                 else "sin datos en el filtro"
             ),
+            "ayuda": lider,
             "serie": serie_tiendas,
         },
     ]

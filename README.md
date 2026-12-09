@@ -144,7 +144,7 @@ views/
   prediccion.py        la página de predicción
 scripts/
   exportar_figuras.py  exporta las gráficas a PNG para revisarlas
-tests/                 87 pruebas
+tests/                 98 pruebas
 data/                  los cinco archivos del agregado
 ```
 
@@ -322,7 +322,7 @@ que ver con lo que se pidió.
 ## Pruebas
 
 ```bash
-make probar      # 87 pruebas
+make probar      # 98 pruebas
 ```
 
 Tres niveles:

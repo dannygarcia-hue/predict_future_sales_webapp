@@ -50,10 +50,12 @@ def _hoja(c: dict) -> str:
     """
     return f"""
 /* El ancho maximo evita que una linea de texto cruce un monitor entero:
-   por encima de unos 1 400 px el ojo pierde el renglon al volver. */
+   por encima de unos 1 400 px el ojo pierde el renglon al volver.
+   El relleno superior **no se toca**: es el hueco que Streamlit reserva
+   para su barra fija, y recortarlo mete el titulo de la pagina debajo de
+   ella. */
 [data-testid="stMainBlockContainer"] {{
     max-width: 1440px;
-    padding-top: 2.2rem;
 }}
 
 /* Las cifras de una columna se alinean; una cifra suelta y grande, no.

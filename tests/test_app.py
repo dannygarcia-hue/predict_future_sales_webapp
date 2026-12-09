@@ -185,3 +185,29 @@ def test_el_formulario_arranca_en_una_combinacion_tipica():
 
     assert not app.selectbox(key="una_producto").value.endswith("(0)")
     assert app.selectbox(key="una_categoria").value == "Todas las categorias"
+
+
+def test_un_cero_por_ciento_no_lleva_flecha(aplicacion):
+    """Sin filtros, la variacion es cero y no apunta a ninguna parte.
+
+    Una flecha hacia arriba sobre un "0,0 %" dice que subio, y no subio:
+    el total comparado consigo mismo no se desvia.
+    """
+    # En el protocolo la flecha es `direction`, y `NONE` (2) es la
+    # ausencia de flecha.
+    sin_flecha = 2
+    con_delta = [m for m in aplicacion.metric if m.proto.delta]
+    assert con_delta, "ningun indicador ensena variacion"
+    for indicador in con_delta:
+        if indicador.proto.delta.startswith("0,0"):
+            assert indicador.proto.direction == sin_flecha
+
+
+def test_ninguna_cifra_de_indicador_se_corta(aplicacion):
+    """Los valores caben en su tarjeta sin puntos suspensivos.
+
+    Streamlit corta con una elipsis lo que no cabe, que es el peor final
+    posible para un numero. Por eso las cifras grandes van abreviadas.
+    """
+    for indicador in aplicacion.metric:
+        assert len(indicador.proto.body) <= 14, indicador.proto.body

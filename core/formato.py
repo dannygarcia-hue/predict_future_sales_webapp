@@ -93,3 +93,46 @@ def porcentaje(valor: float | None, cifras: int = 1) -> str | None:
     if valor is None:
         return None
     return f"{_separar(f'{valor:,.{cifras}f}')} %"
+
+
+def compacto(valor: float | None, unidad: str = "") -> str:
+    """Abrevia una cifra grande para que quepa en una tarjeta.
+
+    Una tarjeta de indicador tiene un cuarto del ancho de la pagina y la
+    cifra va a tamano de figura: diez digitos no caben, y lo que hace
+    Streamlit cuando no caben es cortarlos con puntos suspensivos, que es
+    el peor final posible para un numero.
+
+    Se usa un solo sufijo, **M de millones**, y por debajo del millon el
+    numero entero. Nada de escalas con dos letras: "MM" significa millones
+    en unos paises y miles de millones en otros, y una cifra que se puede
+    leer de dos formas no es una cifra.
+
+    Args:
+        valor: La cifra.
+        unidad: Sufijo que va despues, por ejemplo el simbolo de la moneda.
+
+    Returns:
+        El numero abreviado, o un guion si no hay dato.
+    """
+    if valor is None:
+        return "—"
+    cola = f" {unidad}" if unidad else ""
+    if abs(valor) < 1_000_000:
+        return f"{entero(valor)}{cola}"
+    millones = valor / 1_000_000
+    if abs(millones) >= 1000:
+        return f"{entero(millones)} M{cola}"
+    return f"{decimal(millones, 1)} M{cola}"
+
+
+def moneda_compacta(valor: float | None) -> str:
+    """Abrevia un importe en rublos.
+
+    Args:
+        valor: Importe.
+
+    Returns:
+        El importe abreviado con su simbolo, o un guion si no hay dato.
+    """
+    return compacto(valor, "\u20bd")

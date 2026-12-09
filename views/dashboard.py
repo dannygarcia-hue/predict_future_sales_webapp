@@ -85,6 +85,7 @@ def dibujar() -> None:
 
     estilo.seccion("Resumen")
     kpis.dibujar(agregado["kpis"])
+    kpis.nota(agregado["meses"], agregado["filas"])
 
     estilo.seccion("Evolucion en el tiempo")
     with tarjeta(
