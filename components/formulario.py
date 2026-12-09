@@ -27,6 +27,78 @@ TODAS = "Todas las categorias"
 CLAVE_PARES = "varias_cuantos"
 
 
+def _meses_elegibles(d: datos.Datos) -> dict[str, int]:
+    """Meses que se pueden pedir, del mas reciente al mas antiguo.
+
+    Args:
+        d: Datos cargados.
+
+    Returns:
+        El `date_block_num` de cada etiqueta, en orden descendente, para
+        que el mes por omision quede arriba del desplegable.
+    """
+    etiquetas = datos.etiquetas_de_mes(d.meses)
+    return {
+        etiquetas[b]: b
+        for b in sorted(etiquetas, reverse=True)
+        if b >= config.MES_MINIMO
+    }
+
+
+def _selector_de_mes(d: datos.Datos, clave: str) -> int:
+    """Desplegable del mes que se va a predecir (inciso 2.e.i).
+
+    El mes **si** entra al modelo: el pipeline lo usa para el calendario y
+    para saber de que meses tomar los rezagos. Cambiarlo cambia la cifra,
+    y por eso es un control y no una leyenda.
+
+    Args:
+        d: Datos cargados.
+        clave: Clave del widget.
+
+    Returns:
+        El `date_block_num` elegido.
+    """
+    opciones = _meses_elegibles(d)
+    etiqueta = st.selectbox(
+        "Mes a predecir",
+        options=list(opciones),
+        key=clave,
+        help=(
+            "Noviembre de 2015 es el unico mes sin datos observados: es la "
+            "prevision de verdad. Cualquier mes anterior es una "
+            "comprobacion, y la aplicacion ensena al lado lo que paso en "
+            "realidad."
+        ),
+    )
+    return opciones[etiqueta]
+
+
+def aviso_del_mes(mes: int) -> None:
+    """Dice si el mes elegido es una prevision o una comprobacion.
+
+    Un mes pasado predicho y uno futuro predicho se ensenan igual, y no
+    son lo mismo. Sin esta linea, una comprobacion del mes 20 podria
+    contarse como si fuese una prevision.
+
+    Args:
+        mes: `date_block_num` elegido.
+    """
+    if mes == config.MES_A_PREDECIR:
+        st.html(
+            '<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
+            "Noviembre de 2015: el primer mes sin datos observados. "
+            "Esta es la prevision.</div>"
+        )
+    else:
+        st.html(
+            '<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
+            "Mes del historico: el modelo ya lo vio al entrenarse, asi "
+            "que esto es una <b>comprobacion</b>, no una prevision. El "
+            "resultado se ensena junto a lo que ocurrio de verdad.</div>"
+        )
+
+
 @st.cache_data(show_spinner=False)
 def _tipico(_d: datos.Datos) -> tuple[int, int]:
     """Par con el que arrancan los dos formularios (inciso 2.e.iii).
@@ -129,6 +201,7 @@ def una_combinacion(d: datos.Datos) -> dict | None:
             index=nombres.index(inicial_tienda),
             key="una_tienda",
         )
+        mes = _selector_de_mes(d, "una_mes")
         categoria = _selector_de_categoria(d, "una_categoria")
         catalogo = _opciones_de_producto(d, categoria)
         etiquetas = datos.etiqueta_de_producto(catalogo)
@@ -151,13 +224,9 @@ def una_combinacion(d: datos.Datos) -> dict | None:
         shop_id = int(por_tienda[nombre_tienda])
 
     with derecha:
-        contexto(d, shop_id, item_id)
+        contexto(d, shop_id, item_id, mes)
 
-    st.html(
-        f'<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
-        f"Se predice el mes {config.MES_A_PREDECIR} "
-        f"(noviembre de 2015), el primero sin datos observados.</div>"
-    )
+    aviso_del_mes(mes)
     if st.button(
         "Predecir",
         icon=":material/insights:",
@@ -168,12 +237,12 @@ def una_combinacion(d: datos.Datos) -> dict | None:
         return {
             "shop_id": shop_id,
             "item_id": int(item_id),
-            "date_block_num": config.MES_A_PREDECIR,
+            "date_block_num": mes,
         }
     return None
 
 
-def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
+def contexto(d: datos.Datos, shop_id: int, item_id: int, mes: int) -> None:
     """Panel de lectura con lo que el pipeline derivara del par.
 
     Es un panel de lectura, no un formulario: ninguno de estos valores se
@@ -184,10 +253,12 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
         d: Datos cargados.
         shop_id: Tienda elegida.
         item_id: Producto elegido.
+        mes: Mes que se va a predecir. Los rezagos son los tres meses
+            anteriores a **ese** mes, no siempre los tres ultimos del
+            historico.
     """
-    h = datos.historial_del_par(
-        d.panel, shop_id, item_id, config.MES_A_PREDECIR
-    )
+    h = datos.historial_del_par(d.panel, shop_id, item_id, mes)
+    etiquetas = datos.etiquetas_de_mes(d.meses)
     with st.container(border=True):
         estilo.encabezado(
             "En que se apoya el modelo",
@@ -202,10 +273,10 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
                 icon=":material/info:",
             )
         st.metric(
-            "Unidades vendidas en los 34 meses",
+            f"Unidades vendidas antes de {etiquetas.get(mes, mes)}",
             formato.decimal(h["unidades_historicas"], 0),
             delta_description=(
-                f"{h['meses_con_venta']} meses con venta de 34"
+                f"{h['meses_con_venta']} meses con venta de {mes}"
             ),
             chart_data=h["serie"] or None,
             chart_type="area",
@@ -213,9 +284,9 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
         )
         uno, dos, tres = st.columns(3)
         for columna, titulo, valor in (
-            (uno, "Mes 33", h["rezagos"][0]),
-            (dos, "Mes 32", h["rezagos"][1]),
-            (tres, "Mes 31", h["rezagos"][2]),
+            (uno, etiquetas.get(mes - 1, f"mes {mes - 1}"), h["rezagos"][0]),
+            (dos, etiquetas.get(mes - 2, f"mes {mes - 2}"), h["rezagos"][1]),
+            (tres, etiquetas.get(mes - 3, f"mes {mes - 3}"), h["rezagos"][2]),
         ):
             columna.metric(titulo, formato.decimal(valor, 1), border=True)
         st.html(
@@ -233,6 +304,8 @@ def modal_una(
     contexto_del_par: dict | None = None,
     meses: list[str] | None = None,
     color: dict | None = None,
+    etiqueta_del_mes: str = "",
+    observado: float | None = None,
 ) -> None:
     """Modal con el resultado de una sola prediccion (inciso 2.f.ii).
 
@@ -247,21 +320,40 @@ def modal_una(
             quiere dibujar la serie.
         meses: Etiqueta de cada mes del historial.
         color: Paleta del tema activo.
+        etiqueta_del_mes: Nombre del mes predicho.
+        observado: Unidades que ese par vendio de verdad ese mes, si el
+            mes pertenece al historico. Cuando lo hay, se ensena al lado
+            de la prediccion: es lo unico que hace util pedir un mes
+            pasado.
     """
     st.html(
         f'<div class="pfs-pie">{titulo}</div>'
         f'<div class="pfs-cifra">'
         f"{formato.decimal(prediccion.unidades, 2)}"
-        f"<small>unidades estimadas para noviembre de 2015</small></div>"
+        f"<small>unidades estimadas para {etiqueta_del_mes}</small></div>"
     )
+    if observado is not None and prediccion.unidades is not None:
+        izquierda, derecha = st.columns(2)
+        izquierda.metric(
+            "Observado de verdad",
+            formato.decimal(observado, 2),
+            border=True,
+        )
+        derecha.metric(
+            "Diferencia",
+            formato.decimal(prediccion.unidades - observado, 2),
+            delta_description="prediccion menos observado",
+            border=True,
+        )
     if contexto_del_par and meses and color:
         st.plotly_chart(
             graficas.prediccion_en_contexto(
                 contexto_del_par["serie"],
                 meses,
                 prediccion.unidades,
-                "nov 2015",
+                etiqueta_del_mes,
                 color,
+                observado,
             ),
             theme=None,
             width="stretch",
@@ -282,6 +374,7 @@ def modal_una(
 
 COLUMNA_TIENDA = "Tienda"
 COLUMNA_PRODUCTO = "Producto (ID)"
+COLUMNA_MES = "Mes a predecir"
 
 
 def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
@@ -315,11 +408,14 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
     rotulo_tipico = dict(
         zip(d.tiendas["shop_id"], d.tiendas["nombre_es"], strict=False)
     )[tienda_tipica]
+    meses = _meses_elegibles(d)
+    mes_inicial = datos.etiquetas_de_mes(d.meses)[config.MES_A_PREDECIR]
 
     inicial = pd.DataFrame(
         {
             COLUMNA_TIENDA: [rotulo_tipico] * cuantos,
             COLUMNA_PRODUCTO: [producto_tipico] * cuantos,
+            COLUMNA_MES: [mes_inicial] * cuantos,
         }
     )
     editada = st.data_editor(
@@ -338,6 +434,14 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
                 step=1,
                 required=True,
                 help="ID del producto; se valida contra el catalogo.",
+            ),
+            # El mes va por fila y no uno solo para todo el lote: en la
+            # matriz del enunciado cada columna es un par y cada fila una
+            # variable del modelo, y el mes es una de ellas.
+            COLUMNA_MES: st.column_config.SelectboxColumn(
+                options=list(meses),
+                required=True,
+                help="Nov 2015 es la prevision; el resto, comprobacion.",
             ),
         },
     )
@@ -373,7 +477,7 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
         {
             "shop_id": int(por_tienda[fila[COLUMNA_TIENDA]]),
             "item_id": int(fila[COLUMNA_PRODUCTO]),
-            "date_block_num": config.MES_A_PREDECIR,
+            "date_block_num": int(meses[fila[COLUMNA_MES]]),
         }
         for _, fila in editada.iterrows()
     ]

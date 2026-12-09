@@ -258,3 +258,48 @@ def test_las_cifras_grandes_se_piden_abreviadas(panel, tiendas):
     indicadores = datos.kpis(panel, panel, tiendas)
     assert indicadores[0]["formato"] == "compacto"
     assert indicadores[1]["formato"] == "moneda_compacta"
+
+
+def test_observado_devuelve_lo_que_de_verdad_paso(panel):
+    """Un mes del historico tiene valor observado."""
+    assert datos.observado(panel, 1, 10, 0) == pytest.approx(5.0)
+
+
+def test_observado_de_un_par_sin_venta_ese_mes_es_cero(panel):
+    """Cero es un dato: ese mes existe y ese par no vendio.
+
+    En el panel de prueba el mes 11 existe -- hay otra venta en el -- y
+    el par 1/10 no aparece. Eso es un cero, no la falta de informacion
+    que devuelve un mes fuera del historico.
+    """
+    assert datos.observado(panel, 1, 10, 11) == pytest.approx(0.0)
+
+
+def test_observado_fuera_del_historico_es_nulo(panel):
+    """El mes que se predice no tiene observacion, y se dice con `None`.
+
+    Devolver cero diria que no vendio nada, cuando lo cierto es que
+    todavia no se sabe. La aplicacion ensena la comparacion solo cuando
+    esto no es `None`.
+    """
+    assert datos.observado(panel, 1, 10, 34) is None
+
+
+def test_los_rezagos_se_toman_del_mes_pedido(panel):
+    """Pedir otro mes mueve la ventana de rezagos con el.
+
+    Es lo que hace que el selector de mes sea un control de verdad y no
+    una leyenda: cambia los tres meses en los que se apoya el modelo.
+    """
+    uno = datos.historial_del_par(panel, 1, 10, mes=2)
+    otro = datos.historial_del_par(panel, 1, 10, mes=12)
+    assert uno["rezagos"] != otro["rezagos"]
+    assert len(uno["serie"]) == 2
+    assert len(otro["serie"]) == 12
+
+
+def test_etiquetas_de_mes_cubren_el_mes_que_se_predice(meses):
+    """El catalogo llega hasta el 34, que es el mes de la prevision."""
+    etiquetas = datos.etiquetas_de_mes(meses)
+    assert etiquetas[0] == "ene 2013"
+    assert etiquetas[34] == "nov 2015"

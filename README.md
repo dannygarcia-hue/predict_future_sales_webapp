@@ -76,7 +76,9 @@ En Windows, `copy .env.ejemplo .env` y ajustar ahí. `.env` no se versiona.
 ### Predicción
 
 Dos pestañas: una combinación y un lote de 1 a 8, con botones **+** y
-**−**. Cada una termina en un modal con la predicción, la fecha en formato
+**−**. En la matriz el mes va **por fila**, no uno solo para todo el lote:
+en la matriz del enunciado cada columna es un par y cada fila una variable
+del modelo, y el mes es una de ellas. Cada una termina en un modal con la predicción, la fecha en formato
 `dd/mm/aaaa - HH:mm:ss` y el UUID de la solicitud.
 
 El modal de una combinación no enseña la cifra sola: la dibuja **al final
@@ -88,17 +90,23 @@ medido, y no lo es.
 
 ---
 
-## Por qué el formulario tiene dos controles y no ocho
+## Por qué el formulario tiene tres controles y no ocho
 
 Esta es la decisión que más se aparta de lo que se esperaría al leer el
 enunciado, así que conviene explicarla antes que nada.
 
 El pipeline entrenado en el Proyecto #2 recibe exactamente tres columnas:
-`shop_id`, `item_id` y, opcionalmente, `date_block_num`. Todo lo demás
-—rezagos de uno, dos y tres meses, medias móviles, precio medio,
-codificaciones de tienda y de categoría— **lo deriva él por dentro**, a
-partir del histórico que lleva incrustado en el propio artefacto. No es
-una suposición: se comprobó ejecutándolo.
+`shop_id`, `item_id` y `date_block_num`. Todo lo demás —rezagos de uno,
+dos y tres meses, medias móviles, precio medio, codificaciones de tienda y
+de categoría— **lo deriva él por dentro**, a partir del histórico que lleva
+incrustado en el propio artefacto. No es una suposición: se comprobó
+ejecutándolo.
+
+Las tres son controles del formulario, porque las tres cambian el
+resultado. El mes no es decorativo: el pipeline lo usa para el calendario
+y para saber de qué meses tomar los rezagos. En el par 25/2808 la
+predicción pasa de **11,50** unidades pidiendo septiembre de 2014 a
+**1,95** pidiendo noviembre de 2015.
 
 Eso tiene una consecuencia directa sobre la interfaz. Un campo de «precio
 medio» o de «ventas del mes anterior» sería un control que el usuario
@@ -106,7 +114,7 @@ puede mover sin que la predicción cambie nunca, porque el modelo no lo
 lee. Un control que no hace nada es peor que no tener control: enseña una
 relación causal que no existe.
 
-Así que el formulario pide los dos datos que de verdad entran, y **lo que
+Así que el formulario pide los tres datos que de verdad entran, y **lo que
 el modelo va a deducir se enseña al lado como lectura**: los tres rezagos,
 su media, cuántos meses tiene de historial el par y el precio medio
 observado. Quien mira la pantalla ve en qué se apoya la predicción antes
@@ -116,7 +124,20 @@ El enunciado lo contempla: su nota sobre los *lags* dice que si el modelo
 los calcula solo, se documente la decisión. Esto es esa documentación.
 
 Por el mismo motivo tampoco hay secciones plegables en el formulario
-(inciso 2.e.i): plegar dos controles no ahorra nada y añade un clic.
+(inciso 2.e.i): plegar tres controles no ahorra nada y añade un clic.
+
+### Previsión o comprobación
+
+Noviembre de 2015 —el mes 34— es el único sin datos observados: es la
+previsión de verdad. Cualquier mes anterior es una **comprobación**, y la
+aplicación lo dice con esas palabras en vez de dejar que se confundan.
+
+Pedir un mes pasado tiene sentido precisamente porque se sabe lo que
+ocurrió: el modal enseña la predicción, **el valor observado** y la
+diferencia entre los dos, y la gráfica dibuja los dos puntos en el mismo
+sitio —el observado relleno, como todos los datos medidos; el predicho
+hueco—. Así la distancia entre las dos marcas *es* el error, sin tener que
+leer ninguna leyenda.
 
 ---
 
@@ -144,7 +165,7 @@ views/
   prediccion.py        la página de predicción
 scripts/
   exportar_figuras.py  exporta las gráficas a PNG para revisarlas
-tests/                 99 pruebas
+tests/                 106 pruebas
 data/                  los cinco archivos del agregado
 ```
 
@@ -337,7 +358,7 @@ que ver con lo que se pidió.
 ## Pruebas
 
 ```bash
-make probar      # 99 pruebas
+make probar      # 106 pruebas
 ```
 
 Tres niveles:
@@ -376,7 +397,8 @@ make lint        # ruff check + ruff format --check
 | El dashboard funciona sin el API | son dos cosas independientes; el enunciado lo pide y además hace la demostración más robusta |
 | Agregado versionado en el repositorio | 8,5 MB; se clona y funciona, sin pasos previos |
 | Productos sin traducir | 22 170 títulos comerciales; el ID visible los mantiene identificables |
-| Dos controles en el formulario | el pipeline solo recibe dos columnas (ver arriba) |
+| Tres controles en el formulario | el pipeline solo recibe tres columnas (ver arriba) |
+| Los tres primeros meses no se ofrecen | sin tres meses previos los rezagos se construyen sobre ceros que son ausencia de dato, no dato |
 | El valor inicial es la mediana, no el superventas | un caso extremo no es una combinación típica |
 | El mapa de calor es de categoría × mes | menos filas que tienda × mes y la lectura de negocio es más directa |
 | El diseño va en `config.toml`, no en CSS | la API de tema de Streamlit 1.68 cubre casi todo y no se rompe al actualizar |
@@ -390,7 +412,7 @@ Con dos variables categóricas, la única incoherencia posible es un par que
 nunca existió. Se trata en los dos sitios:
 
 - En el formulario de una combinación no puede escribirse un valor
-  inválido, porque los dos controles son desplegables. Si el par elegido
+  inválido, porque los tres controles son desplegables. Si el par elegido
   no tiene historial, el panel de contexto lo dice antes de predecir.
 - En la matriz, el ID de producto se escribe a mano, así que se valida
   contra el catálogo **antes** de enviar nada, y los IDs desconocidos se

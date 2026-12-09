@@ -670,3 +670,52 @@ def par_tipico(panel: pd.DataFrame) -> tuple[int, int]:
     ordenados = con_historial.sort_values("unidades")
     medio = ordenados.index[len(ordenados) // 2]
     return tienda, int(medio)
+
+
+def observado(
+    panel: pd.DataFrame, shop_id: int, item_id: int, mes: int
+) -> float | None:
+    """Unidades que ese par vendio de verdad en ese mes, si se sabe.
+
+    Solo existe para los meses del historico. El mes 34 no tiene
+    observacion -- es justamente el que no se vio nunca-- y entonces
+    devuelve `None`.
+
+    Sirve para lo unico que hace util pedir un mes pasado: poner la
+    prediccion al lado de lo que ocurrio y ver cuanto se acerca.
+
+    Args:
+        panel: Panel completo.
+        shop_id: Tienda.
+        item_id: Producto.
+        mes: `date_block_num` consultado.
+
+    Returns:
+        Las unidades observadas, `0.0` si el par existe en el panel pero
+        no vendio ese mes, o `None` si el mes esta fuera del historico.
+    """
+    if mes not in set(panel["date_block_num"]):
+        return None
+    fila = panel[
+        (panel["shop_id"] == shop_id)
+        & (panel["item_id"] == item_id)
+        & (panel["date_block_num"] == mes)
+    ]
+    return float(fila["unidades"].sum())
+
+
+def etiquetas_de_mes(meses: pd.DataFrame) -> dict[int, str]:
+    """Nombre legible de cada mes, por `date_block_num`.
+
+    Args:
+        meses: Catalogo de meses.
+
+    Returns:
+        Un texto por bloque, por ejemplo `34` a `nov 2015`.
+    """
+    return {
+        int(b): str(e)
+        for b, e in zip(
+            meses["date_block_num"], meses["etiqueta"], strict=False
+        )
+    }

@@ -24,14 +24,14 @@ motivo está explicado abajo, no escondido en la tabla.
 | 2.d.iv.5 | Estacionalidad; **dos paneles, nunca doble eje Y** | `graficas.estacionalidad`; prueba en `test_graficas.py` | ✅ |
 | 2.d.v | Tabla desplegable con los datos filtrados | `views/dashboard.py:detalle` | ✅ |
 | 2.d.vi | Nombres en español; ruso con su ID | `data/tiendas.csv`, `data/categorias.csv` | ✅ |
-| 2.e.i | Formulario con todas las variables, en secciones plegables | `components/formulario.py` | **con matiz (1)** |
+| 2.e.i | Formulario con todas las variables, en secciones plegables | `components/formulario.py`: tienda, producto y **mes a predecir** | **con matiz (1)**: están las tres variables; lo que no hay es plegado |
 | 2.e.ii | Desplegable con búsqueda para los IDs | `formulario.una_combinacion` | ✅ |
 | 2.e.ii | Slider para continuas, numérico para discretas | — | **no aplica (1)** |
 | 2.e.iii | Valores iniciales de una combinación típica | `datos.par_tipico` | ✅ |
 | 2.e.iii | «No disponible» → `null` | `api.a_json` | ✅ |
 | 2.e.iv | Botón → `/predict_one_row` → modal con predicción, fecha y UUID | `formulario.modal_una`; además dibuja la predicción al final del historial del par | ✅ |
 | 2.e (nota) | Si el modelo calcula los *lags* solo, documentarlo | README, sección «Por qué el formulario tiene dos controles» | ✅ |
-| 2.f.i | Matriz: filas = variables, columnas = pares | `formulario.varias_combinaciones` | **con matiz (2)** |
+| 2.f.i | Matriz: filas = variables, columnas = pares | `formulario.varias_combinaciones`: tienda, producto y mes, uno por par | **con matiz (2)**: están las tres variables; la orientación está girada |
 | 2.f.ii | Las continuas, con campo numérico | — | **no aplica (1)** |
 | 2.f.iii | Botones + y −, de 1 a 8 pares | `formulario._contador`; prueba en `test_app.py` | ✅ |
 | 2.f.iv | Botón → `/predict_multiple_rows` → modal con tabla: par, predicción, fecha, UUID y error | `formulario.modal_varias` | ✅ |
@@ -59,15 +59,20 @@ motivo está explicado abajo, no escondido en la tabla.
 
 ## Los tres matices
 
-### (1) El formulario tiene dos controles, no ocho
+### (1) El formulario tiene tres controles, no ocho
 
-El pipeline entrenado recibe `shop_id`, `item_id` y opcionalmente
-`date_block_num`. Los rezagos, las medias móviles, el precio y las
-codificaciones los deriva él por dentro; se comprobó ejecutándolo.
+El pipeline entrenado recibe `shop_id`, `item_id` y `date_block_num`. Los
+rezagos, las medias móviles, el precio y las codificaciones los deriva él
+por dentro; se comprobó ejecutándolo.
+
+**Las tres variables del modelo están en el formulario**, incluida «mes a
+predecir», que el inciso 2.e.i enumera. El mes no es decorativo: en el par
+25/2808 la predicción pasa de 11,50 unidades en septiembre de 2014 a 1,95
+en noviembre de 2015.
 
 De ahí salen tres consecuencias sobre esta tabla:
 
-- **No hay secciones plegables** (2.e.i). Plegar dos controles no ahorra
+- **No hay secciones plegables** (2.e.i). Plegar tres controles no ahorra
   nada y añade un clic. Lo que sí hay es un panel de solo lectura con los
   tres rezagos, su media, el historial del par y el precio medio
   observado: lo que el modelo va a deducir, enseñado antes de predecir.
@@ -109,7 +114,7 @@ se muestre con su identificador.
 
 ```bash
 make lint        # ruff check + ruff format --check
-make probar      # 99 pruebas
+make probar      # 106 pruebas
 make figuras     # 12 PNG en revision/ para mirar las gráficas
 ```
 

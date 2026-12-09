@@ -94,6 +94,11 @@ def _base(
         "zeroline": False,
         "tickfont": {"color": color["tinta_suave"], "size": 11},
         "title_font": {"color": color["tinta_suave"], "size": 11},
+        # El margen de MARGEN es un minimo, no un tope: con automargin
+        # cada eje reserva lo que de verdad miden sus etiquetas. Sin
+        # esto, dentro del modal (mas estrecho que la exportacion) se
+        # cortaba el primer caracter de cada rotulo.
+        "automargin": True,
     }
     fig.update_xaxes(**ejes)
     fig.update_yaxes(**ejes)
@@ -520,6 +525,7 @@ def prediccion_en_contexto(
     prediccion: float | None,
     etiqueta_prediccion: str,
     color: dict,
+    observado: float | None = None,
 ) -> go.Figure:
     """La prediccion dibujada al final del historial del par.
 
@@ -537,6 +543,11 @@ def prediccion_en_contexto(
         prediccion: Unidades estimadas, o `None` si la fila fallo.
         etiqueta_prediccion: Nombre del mes que se predice.
         color: Paleta del tema activo.
+        observado: Unidades reales de ese mes, cuando el mes pertenece al
+            historico. Se dibuja **relleno**, como el resto de los datos
+            medidos, para que la diferencia con el punto hueco de la
+            prediccion sea la distancia entre las dos marcas y no haya que
+            leer ninguna leyenda para entenderla.
 
     Returns:
         La figura.
@@ -584,6 +595,28 @@ def prediccion_en_contexto(
                 cliponaxis=False,
                 hovertemplate=(
                     "%{x}<br>%{y:,.2f} unidades estimadas<extra></extra>"
+                ),
+            )
+        )
+    # Treinta y cinco rotulos en una figura de 230 px de alto no se leen;
+    # se dejan unos doce y la curva se entiende igual.
+    if observado is not None:
+        fig.add_trace(
+            go.Scatter(
+                x=[etiqueta_prediccion],
+                y=[observado],
+                mode="markers+text",
+                marker={
+                    "size": PUNTO_EXTREMO,
+                    "color": color["serie_1"],
+                    "line": {"width": ANILLO, "color": color["superficie"]},
+                },
+                text=[f"{_compacto(observado)}  "],
+                textposition="middle left",
+                textfont={"color": color["tinta_suave"], "size": 11},
+                cliponaxis=False,
+                hovertemplate=(
+                    "%{x}<br>%{y:,.0f} unidades observadas<extra></extra>"
                 ),
             )
         )

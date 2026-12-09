@@ -228,3 +228,35 @@ def test_la_textura_del_fondo_no_entra_debajo_de_los_datos(aplicacion):
     # aplicacion, y nunca sobre un contenedor de grafica.
     assert hoja.count("linear-gradient(to right") == 1
     assert "stPlotlyChart" not in hoja
+
+
+def test_el_formulario_deja_elegir_el_mes():
+    """El inciso 2.e.i cuenta el mes entre las variables del formulario.
+
+    Y es un control de verdad: el pipeline usa `date_block_num` para el
+    calendario y para saber de que meses tomar los rezagos, asi que
+    cambiarlo cambia la cifra.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+
+    selector = app.selectbox(key="una_mes")
+    assert selector is not None
+    # Por omision, el unico mes sin datos observados.
+    assert selector.value == "nov 2015"
+    # No se ofrecen los tres primeros: sin tres meses previos, los
+    # rezagos se construirian sobre ceros que son ausencia de dato.
+    assert "ene 2013" not in selector.options
+    assert "abr 2013" in selector.options
+
+
+def test_la_matriz_lleva_el_mes_como_columna():
+    """En la matriz el mes es una variable mas, una por par."""
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+
+    editor = app.get("data_editor")[0]
+    assert "Mes a predecir" in editor.value.columns
+    assert set(editor.value["Mes a predecir"]) == {"nov 2015"}

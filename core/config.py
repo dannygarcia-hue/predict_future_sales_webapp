@@ -18,8 +18,16 @@ ESPERA_SEGUNDOS = float(os.getenv("ESPERA_API", "30"))
 MINIMO_DE_PARES = 1
 MAXIMO_DE_PARES = 8
 
-# Mes que se predice: 34 = noviembre de 2015.
+# Mes que se predice por omision: 34 = noviembre de 2015, el primero sin
+# datos observados.
 MES_A_PREDECIR = 34
+
+# Primer mes que tiene sentido pedir. El pipeline se apoya en los rezagos
+# de los tres meses anteriores; por debajo del 3 no existen y la
+# prediccion se construye sobre ceros que no son datos, sino ausencia de
+# datos. Elegir el mes 1 no daria un error: daria una cifra sin respaldo,
+# que es peor.
+MES_MINIMO = 3
 
 # Cuantas barras se dibujan antes de plegar el resto en "Otras".
 TOPE_DE_BARRAS = 15

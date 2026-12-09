@@ -41,9 +41,11 @@ def dibujar() -> None:
         "Prediccion de ventas",
         "Las predicciones las calcula el API, no esta aplicacion. Aqui "
         "solo se arman las combinaciones y se ensena lo que devuelve, "
-        "junto al historico que permite juzgarlo.",
+        "junto al historico que permite juzgarlo. Noviembre de 2015 es la "
+        "prevision; cualquier mes anterior es una comprobacion contra lo "
+        "que ocurrio de verdad.",
         [
-            ("Mes a predecir", "noviembre 2015"),
+            ("Mes por omision", "nov 2015"),
             ("Endpoint", f"{config.URL_API}"),
             ("Maximo por lote", str(config.MAXIMO_DE_PARES)),
         ],
@@ -78,13 +80,12 @@ def _una(d: datos.Datos) -> None:
         except api.ErrorDeApi as error:
             _fallo(error)
             return
+    mes = cuerpo["date_block_num"]
     historial = datos.historial_del_par(
-        d.panel, cuerpo["shop_id"], cuerpo["item_id"], config.MES_A_PREDECIR
+        d.panel, cuerpo["shop_id"], cuerpo["item_id"], mes
     )
     meses = (
-        d.meses.sort_values("date_block_num")["etiqueta"]
-        .head(config.MES_A_PREDECIR)
-        .tolist()
+        d.meses.sort_values("date_block_num")["etiqueta"].head(mes).tolist()
     )
     formulario.modal_una(
         prediccion,
@@ -92,6 +93,8 @@ def _una(d: datos.Datos) -> None:
         historial,
         meses,
         config.paleta(estado.tema()),
+        datos.etiquetas_de_mes(d.meses).get(mes, str(mes)),
+        datos.observado(d.panel, cuerpo["shop_id"], cuerpo["item_id"], mes),
     )
 
 
