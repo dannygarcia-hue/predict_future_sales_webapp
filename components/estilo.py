@@ -25,6 +25,20 @@ _FUENTE = (
 )
 
 
+def _rgba(hexadecimal: str, alfa: float) -> str:
+    """Convierte un color de la paleta en el mismo color translucido.
+
+    Args:
+        hexadecimal: Color en `#rrggbb`.
+        alfa: Opacidad, entre 0 y 1.
+
+    Returns:
+        El color en notacion `rgba()`.
+    """
+    r, g, b = (int(hexadecimal[i : i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{alfa})"
+
+
 def aplicar(tema: str) -> None:
     """Inyecta la hoja de estilo del tema activo.
 
@@ -36,7 +50,65 @@ def aplicar(tema: str) -> None:
         tema: `claro` u `oscuro`.
     """
     c = config.paleta(tema)
-    st.html(f"<style>{_FUENTE}{_hoja(c)}</style>")
+    st.html(f"<style>{_FUENTE}{_fondo(c, tema)}{_hoja(c)}</style>")
+
+
+def _fondo(c: dict, tema: str) -> str:
+    """El plano de la pagina: una reticula tenue y dos resplandores.
+
+    Por que esta aqui y no en la superficie de las graficas
+    ---------------------------------------------------------
+    La paleta midio sus contrastes contra dos superficies exactas,
+    `#ffffff` y `#191919`. Una textura por debajo de una serie cambiaria
+    ese fondo punto por punto y la medicion dejaria de valer. Por eso la
+    textura vive **solo en el plano de la pagina**: las figuras de Plotly
+    se dibujan con `paper_bgcolor` opaco, asi que se recortan limpias
+    sobre ella. El adorno se queda en el marco; debajo del dato no entra.
+
+    Las dos capas hacen cosas distintas:
+
+    - La **reticula** de 34 px da la lectura tecnica, de plano de
+      ingenieria. Va a un 3,5 % de opacidad: se percibe como textura, no
+      se puede seguir linea a linea, que es justo lo que se busca.
+    - Los **resplandores** son dos manchas radiales enormes en los dos
+      colores de serie, a menos del 10 %. Rompen la planitud del negro
+      solido y dan profundidad sin dibujar nada reconocible.
+
+    Las dos van fijas al area visible: al desplazar la pagina el fondo se
+    queda quieto y el contenido se mueve por delante, que es lo que hace
+    que se lea como un plano y no como papel pintado.
+
+    Args:
+        c: Paleta del tema activo.
+        tema: `claro` u `oscuro`.
+
+    Returns:
+        El CSS del fondo.
+    """
+    oscuro = tema == "oscuro"
+    linea = "rgba(255,255,255,0.035)" if oscuro else "rgba(11,11,11,0.040)"
+    calido = _rgba(c["serie_2"], 0.05 if oscuro else 0.035)
+    frio = _rgba(c["serie_1"], 0.09 if oscuro else 0.055)
+    return f"""
+[data-testid="stApp"] {{
+    background-color: {c["superficie"]};
+    background-image:
+        radial-gradient(58rem 38rem at 12% 2%, {frio}, transparent 70%),
+        radial-gradient(48rem 34rem at 96% 96%, {calido}, transparent 70%),
+        linear-gradient(to right, {linea} 1px, transparent 1px),
+        linear-gradient(to bottom, {linea} 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    background-repeat: no-repeat, no-repeat, repeat, repeat;
+    background-attachment: fixed;
+}}
+
+/* El area principal se deja transparente para que el plano se vea; la
+   barra lateral conserva su color opaco y sigue leyendose como un rail
+   aparte. */
+[data-testid="stMain"] {{
+    background: transparent;
+}}
+"""
 
 
 def _hoja(c: dict) -> str:
@@ -68,6 +140,23 @@ def _hoja(c: dict) -> str:
 /* --------------------------------------------------- cabecera de pagina */
 .pfs-hero {{
     margin: 0 0 1.6rem 0;
+    position: relative;
+    padding-left: 1rem;
+}}
+/* Una barra de acento a la izquierda del titulo: ancla la cabecera al
+   borde del contenido y da el unico golpe de color saturado de la
+   pagina, que por ser el unico se nota. */
+.pfs-hero::before {{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+        to bottom, {c["serie_1"]}, {_rgba(c["serie_1"], 0.15)}
+    );
 }}
 .pfs-hero h1 {{
     font-size: 1.9rem;
@@ -134,7 +223,11 @@ def _hoja(c: dict) -> str:
 .pfs-seccion i {{
     flex: 1;
     height: 1px;
-    background: {c["rejilla"]};
+    /* Se desvanece hacia la derecha en vez de cortar la pagina en dos:
+       un filete de lado a lado separa; uno que se apaga acompana. */
+    background: linear-gradient(
+        to right, {c["rejilla"]}, transparent
+    );
 }}
 
 /* ------------------------------------------------ encabezado de tarjeta */

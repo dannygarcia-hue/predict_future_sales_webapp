@@ -109,7 +109,7 @@ se muestre con su identificador.
 
 ```bash
 make lint        # ruff check + ruff format --check
-make probar      # 98 pruebas
+make probar      # 99 pruebas
 make figuras     # 12 PNG en revision/ para mirar las gráficas
 ```
 

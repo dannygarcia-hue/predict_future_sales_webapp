@@ -211,3 +211,20 @@ def test_ninguna_cifra_de_indicador_se_corta(aplicacion):
     """
     for indicador in aplicacion.metric:
         assert len(indicador.proto.body) <= 14, indicador.proto.body
+
+
+def test_la_textura_del_fondo_no_entra_debajo_de_los_datos(aplicacion):
+    """La reticula se queda en el plano de la pagina.
+
+    La paleta midio sus contrastes contra dos superficies exactas. Una
+    textura por debajo de una serie cambiaria ese fondo punto por punto y
+    la medicion dejaria de valer. El adorno se queda en el marco.
+    """
+    hojas = [e.body for e in aplicacion.get("html") if "<style>" in e.body]
+    assert hojas, "no se inyecto la hoja de estilo"
+    hoja = hojas[0]
+    assert '[data-testid="stApp"]' in hoja
+    # La textura se declara una sola vez, sobre el armazon de la
+    # aplicacion, y nunca sobre un contenedor de grafica.
+    assert hoja.count("linear-gradient(to right") == 1
+    assert "stPlotlyChart" not in hoja

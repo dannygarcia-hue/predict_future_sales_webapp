@@ -144,7 +144,7 @@ views/
   prediccion.py        la página de predicción
 scripts/
   exportar_figuras.py  exporta las gráficas a PNG para revisarlas
-tests/                 98 pruebas
+tests/                 99 pruebas
 data/                  los cinco archivos del agregado
 ```
 
@@ -273,6 +273,21 @@ Los dos temas están en secciones `[theme.light]` y `[theme.dark]`
 separadas. **No se fija `base`**: fijarlo deja sin efecto el selector de
 tema y la aplicación se vería siempre igual.
 
+### La textura del fondo
+
+El plano de la página lleva una retícula de 34 px al 3,5 % y dos
+resplandores radiales en los colores de serie, por debajo del 10 %. La
+retícula da la lectura técnica; los resplandores rompen la planitud del
+fondo sólido. Las dos capas van fijas al área visible, así que al
+desplazar el fondo se queda quieto y el contenido pasa por delante.
+
+**La textura no entra nunca por debajo de los datos.** La paleta midió sus
+contrastes contra dos superficies exactas, `#ffffff` y `#191919`; una
+textura bajo una serie cambiaría ese fondo punto por punto y la medición
+dejaría de valer. Las figuras de Plotly se dibujan con fondo opaco y se
+recortan limpias sobre el plano. El adorno se queda en el marco, y hay una
+prueba en `test_app.py` que lo vigila.
+
 El tema oscuro no es el claro invertido. Cada paso de color está elegido
 contra el fondo sobre el que se va a dibujar.
 
@@ -322,7 +337,7 @@ que ver con lo que se pidió.
 ## Pruebas
 
 ```bash
-make probar      # 98 pruebas
+make probar      # 99 pruebas
 ```
 
 Tres niveles:
@@ -366,6 +381,7 @@ make lint        # ruff check + ruff format --check
 | El mapa de calor es de categoría × mes | menos filas que tienda × mes y la lectura de negocio es más directa |
 | El diseño va en `config.toml`, no en CSS | la API de tema de Streamlit 1.68 cubre casi todo y no se rompe al actualizar |
 | La predicción se dibuja sobre su historial | una cifra suelta no se puede juzgar |
+| La textura va solo en el plano de la página | bajo una serie invalidaría los contrastes medidos |
 | `kaleido` en `requirements.txt` | solo lo usa `make figuras`; la aplicación no lo importa |
 
 ### Validaciones de coherencia (inciso 2.h)
