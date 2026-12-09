@@ -36,19 +36,47 @@ def main() -> None:
         "estacional": datos.estacionalidad(d.panel, d.meses),
     }
 
+    # La sexta figura no esta en el dashboard: es la del modal de
+    # prediccion. Se exporta igual, porque la regla es mirar **todas** las
+    # graficas, y una que solo aparece dentro de un modal es justo la que
+    # menos ojos recibe.
+    tienda, producto = datos.par_tipico(d.panel)
+    par = datos.historial_del_par(
+        d.panel, tienda, producto, config.MES_A_PREDECIR
+    )
+    etiquetas = (
+        d.meses.sort_values("date_block_num")["etiqueta"]
+        .head(config.MES_A_PREDECIR)
+        .tolist()
+    )
+
     for tema in ("claro", "oscuro"):
         color = config.paleta(tema)
         figuras = {
             "1_evolucion": graficas.evolucion_mensual(
-                series["evolucion"], color
+                series["evolucion"], color, "Evolucion mensual de las ventas"
             ),
-            "2_tiendas": graficas.ventas_por_tienda(series["tiendas"], color),
+            "2_tiendas": graficas.ventas_por_tienda(
+                series["tiendas"], color, "Ventas por tienda"
+            ),
             "3_categorias_productos": graficas.categorias_y_productos(
-                series["categorias"], series["productos"], color
+                series["categorias"],
+                series["productos"],
+                color,
+                "Ventas por categoria y producto",
             ),
-            "4_mapa_de_calor": graficas.mapa_de_calor(series["calor"], color),
+            "4_mapa_de_calor": graficas.mapa_de_calor(
+                series["calor"], color, "Estacionalidad por categoria"
+            ),
             "5_estacionalidad": graficas.estacionalidad(
-                series["estacional"], color
+                series["estacional"], color, "Promedio por mes del ano"
+            ),
+            "6_prediccion_en_contexto": graficas.prediccion_en_contexto(
+                par["serie"],
+                etiquetas,
+                par["media_3"],
+                "nov 2015",
+                color,
             ),
         }
         for nombre, figura in figuras.items():

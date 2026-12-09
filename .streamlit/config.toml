@@ -11,22 +11,96 @@
 #
 # El tema oscuro no es el claro invertido: cada paso esta elegido contra el
 # fondo sobre el que se va a dibujar.
+#
+# La relacion entre las dos superficies de la paleta se respeta: el area
+# principal es la **superficie de grafica** (#ffffff / #191919), que es
+# contra la que se midieron los contrastes de las series, y la barra lateral
+# es el **plano de pagina** (#f9f9f9 / #0b0b0b), un paso por detras. Asi el
+# menu se lee como un rail hundido y las graficas quedan sobre la superficie
+# que les corresponde.
 
 [theme]
-font = "sans-serif"
+# Inter si esta disponible; si la red la bloquea, cae a la tipografia del
+# sistema sin romper nada. En Windows eso es Segoe UI Variable.
+font = '"Inter var", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
+headingFont = '"Inter var", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif'
+baseFontSize = 15
+baseFontWeight = 400
+
+# Escala tipografica: h1 de pagina, h2 de seccion, h3 de tarjeta. Tres
+# tamanos bien separados leen mejor que seis apenas distintos.
+headingFontSizes = ["1.9rem", "1.35rem", "1.05rem", "0.95rem", "0.9rem", "0.85rem"]
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+
+# La cifra de un indicador es lo primero que se mira: se le da tamano de
+# figura, no de parrafo.
+metricValueFontSize = "2.1rem"
+metricValueFontWeight = 650
+
+# Esquinas y bordes. Un radio unico en toda la aplicacion; los botones algo
+# menos redondeados que las tarjetas, que es lo que hace que un boton siga
+# pareciendo un boton.
+baseRadius = "0.7rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+showSidebarBorder = true
+
+paddingTop = "2rem"
+
+# La paleta de la guia, tambien para los graficos nativos de Streamlit
+# (los de `st.metric`, por ejemplo), para que no convivan dos cromaticas.
+chartCategoricalColors = [
+  "#257de0", "#f47230", "#00b894", "#f2a600",
+  "#ee7fac", "#008a17", "#6a4ce2",
+]
+chartSequentialColors = [
+  "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced",
+  "#2370cd", "#1b64be", "#0f4a96", "#0e3d7e",
+]
+
+# ------------------------------------------------------------- claro
 
 [theme.light]
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f9f9f9"
+secondaryBackgroundColor = "#f1f3f5"
 textColor = "#191919"
 primaryColor = "#257de0"
 borderColor = "#e7e7e7"
+linkColor = "#1b64be"
+dataframeBorderColor = "#e7e7e7"
+dataframeHeaderBackgroundColor = "#f9f9f9"
+dataframeHeaderTextColor = "#666666"
+# Verde y rojo de la paleta de estado, para las variaciones de los
+# indicadores. No se reutiliza ningun color de serie: un color de estado
+# nunca puede hacerse pasar por una serie.
+greenColor = "#006c10"
+redColor = "#dc3c3d"
+grayColor = "#666666"
+
+[theme.light.sidebar]
+backgroundColor = "#f9f9f9"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#e7e7e7"
+
+# ------------------------------------------------------------ oscuro
 
 [theme.dark]
 backgroundColor = "#191919"
-secondaryBackgroundColor = "#0b0b0b"
+secondaryBackgroundColor = "#232323"
 textColor = "#efefef"
 primaryColor = "#338ced"
+borderColor = "#303030"
+linkColor = "#6aabf1"
+dataframeBorderColor = "#303030"
+dataframeHeaderBackgroundColor = "#232323"
+dataframeHeaderTextColor = "#9c9c9c"
+greenColor = "#53c556"
+redColor = "#dc3c3d"
+grayColor = "#9c9c9c"
+
+[theme.dark.sidebar]
+backgroundColor = "#0b0b0b"
+secondaryBackgroundColor = "#191919"
 borderColor = "#303030"
 
 [server]

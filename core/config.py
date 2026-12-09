@@ -60,8 +60,17 @@ PALETA = {
         "tinta_suave": "#666666",
         "rejilla": "#e7e7e7",
         "eje": "#c2c2c2",
+        "borde": "rgba(11,11,11,0.10)",
         "serie_1": "#257de0",
         "serie_2": "#f47230",
+        # Tono de reposo de las lineas de tendencia: el paso de la rampa
+        # que mas se acerca a la superficie sin desaparecer en ella.
+        "atenuado": "#9dc8f7",
+        # Colores de estado. Son los de la guia y **no** se reutiliza
+        # ninguno de serie: un color de estado nunca puede hacerse pasar
+        # por una serie, ni al reves.
+        "exito": "#006c10",
+        "peligro": "#dc3c3d",
         "rampa": [
             "#cce3fd",
             "#9dc8f7",
@@ -80,8 +89,12 @@ PALETA = {
         "tinta_suave": "#9c9c9c",
         "rejilla": "#303030",
         "eje": "#474747",
+        "borde": "rgba(255,255,255,0.10)",
         "serie_1": "#338ced",
         "serie_2": "#e76624",
+        "atenuado": "#0f4a96",
+        "exito": "#53c556",
+        "peligro": "#dc3c3d",
         "rampa": [
             "#0e3d7e",
             "#0f4a96",

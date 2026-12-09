@@ -177,6 +177,12 @@ def kpis(
 ) -> list[dict]:
     """Calcula los cuatro indicadores de la cabecera.
 
+    Cada uno lleva, ademas del valor y su variacion, **su propia serie
+    mensual** para la minigrafica de la tarjeta. Son cuatro series
+    distintas a proposito: dos tarjetas con la misma curva debajo se leen
+    como un error de la aplicacion, aunque las cifras de arriba sean
+    correctas.
+
     El cuarto es categorico, asi que en vez de una variacion ensena el peso
     de la tienda lider sobre el total filtrado: un porcentaje de variacion
     no significaria nada sobre un nombre.
@@ -187,18 +193,37 @@ def kpis(
         tiendas: Catalogo de tiendas, para el nombre de la lider.
 
     Returns:
-        Un diccionario por indicador, con `titulo`, `valor` y `delta`.
+        Un diccionario por indicador, con `titulo`, `valor`, `formato`,
+        `delta`, `icono`, `nota` y `serie`.
     """
     nombres = dict(zip(tiendas["shop_id"], tiendas["nombre_es"], strict=False))
 
     unidades = float(filtrado["unidades"].sum())
     ingresos = float(filtrado["ingresos"].sum())
     n_meses = int(filtrado["date_block_num"].nunique()) or 1
-    promedio = unidades / n_meses
 
     unidades_total = float(total["unidades"].sum())
     ingresos_total = float(total["ingresos"].sum())
-    meses_total = int(total["date_block_num"].nunique()) or 1
+    precio = ingresos / unidades if unidades else None
+    precio_total = ingresos_total / unidades_total if unidades_total else None
+
+    mensual = (
+        filtrado.groupby("date_block_num")
+        .agg(unidades=("unidades", "sum"), ingresos=("ingresos", "sum"))
+        .sort_index()
+    )
+    serie_unidades = [float(v) for v in mensual["unidades"]]
+    serie_ingresos = [float(v) for v in mensual["ingresos"]]
+    serie_precio = [
+        float(i / u) if u else 0.0
+        for i, u in zip(mensual["ingresos"], mensual["unidades"], strict=False)
+    ]
+    serie_tiendas = [
+        float(v)
+        for v in filtrado.groupby("date_block_num")["shop_id"]
+        .nunique()
+        .sort_index()
+    ]
 
     if filtrado.empty:
         lider, peso = "sin datos", None
@@ -214,29 +239,44 @@ def kpis(
             "valor": unidades,
             "formato": "entero",
             "delta": variacion(unidades, unidades_total),
+            "icono": ":material/shopping_cart:",
+            "nota": f"{n_meses} meses en el filtro",
+            "serie": serie_unidades,
         },
         {
             "titulo": "Ingresos",
             "valor": ingresos,
             "formato": "moneda",
             "delta": variacion(ingresos, ingresos_total),
+            "icono": ":material/payments:",
+            "nota": "frente al total historico",
+            "serie": serie_ingresos,
         },
         {
-            "titulo": "Venta mensual promedio",
-            "valor": promedio,
-            "formato": "entero",
-            "delta": variacion(promedio, unidades_total / meses_total),
+            "titulo": "Precio medio por unidad",
+            "valor": precio,
+            "formato": "moneda",
+            "delta": (
+                variacion(precio, precio_total)
+                if precio is not None and precio_total
+                else None
+            ),
+            "icono": ":material/sell:",
+            "nota": "ingresos entre unidades",
+            "serie": serie_precio,
         },
         {
             "titulo": "Tienda con mas ventas",
             "valor": lider,
             "formato": "texto",
             "delta": None,
-            "ayuda": (
-                f"Concentra el {peso:.1f} % de las unidades filtradas"
+            "icono": ":material/storefront:",
+            "nota": (
+                f"concentra el {peso:.1f} % de las unidades filtradas"
                 if peso is not None
-                else None
+                else "sin datos en el filtro"
             ),
+            "serie": serie_tiendas,
         },
     ]
 
@@ -520,7 +560,9 @@ def historial_del_par(
 
     Returns:
         Los rezagos de los tres meses anteriores, la media de los tres, el
-        total historico y el precio medio observado.
+        total historico, el precio medio observado y la serie mensual
+        completa hasta el mes que se predice, con ceros donde no hubo
+        venta. Los ceros son dato: un mes sin ventas no es un hueco.
     """
     del_par = panel[
         (panel["shop_id"] == shop_id) & (panel["item_id"] == item_id)
@@ -537,6 +579,7 @@ def historial_del_par(
         "meses_con_venta": len(del_par),
         "unidades_historicas": unidades,
         "precio_medio": ingresos / unidades if unidades else None,
+        "serie": [float(por_mes_.get(b, 0.0)) for b in range(mes)],
     }
 
 

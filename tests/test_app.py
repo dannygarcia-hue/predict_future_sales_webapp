@@ -26,6 +26,27 @@ ESPERA = 120
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
+def titulo(app: AppTest) -> str:
+    """Devuelve el titulo de la pagina que se esta ensenando.
+
+    El titulo va dentro de la cabecera de la pagina, que se dibuja con
+    HTML propio y no con `st.title`: la aplicacion necesita titulo,
+    subtitulo y pildoras de contexto en un solo bloque con su propia
+    tipografia, y `st.title` solo da la primera linea.
+
+    Args:
+        app: La aplicacion ya ejecutada.
+
+    Returns:
+        El texto del `h1`, o una cadena vacia si no hay ninguno.
+    """
+    for elemento in app.get("html"):
+        cuerpo = elemento.body
+        if "<h1>" in cuerpo:
+            return cuerpo.split("<h1>")[1].split("</h1>")[0]
+    return ""
+
+
 @pytest.fixture(scope="module")
 def aplicacion() -> AppTest:
     """Ejecuta la aplicacion una vez y la deja lista para inspeccionar.
@@ -45,12 +66,23 @@ def test_arranca_sin_excepciones(aplicacion):
 
 def test_el_dashboard_es_la_pagina_inicial(aplicacion):
     """Se entra por la analitica, no por el formulario."""
-    assert aplicacion.title[0].value == "Dashboard de ventas"
+    assert titulo(aplicacion) == "Ventas de 1C Company"
 
 
 def test_el_dashboard_dibuja_los_cuatro_indicadores(aplicacion):
     """Los cuatro KPIs del inciso 2.d.iii estan presentes."""
     assert len(aplicacion.metric) == 4
+
+
+def test_cada_indicador_lleva_su_propia_minigrafica(aplicacion):
+    """Cuatro series distintas, no la misma curva repetida.
+
+    Dos tarjetas con la misma curva debajo se leen como un error de la
+    aplicacion, aunque las cifras de arriba sean correctas.
+    """
+    series = [tuple(m.proto.chart_data) for m in aplicacion.metric]
+    assert all(series), "algun indicador se quedo sin minigrafica"
+    assert len(set(series)) == len(series)
 
 
 def test_el_dashboard_dibuja_las_cinco_graficas(aplicacion):
@@ -86,11 +118,11 @@ def test_se_puede_ir_a_prediccion_y_volver():
 
     app.sidebar.button(key="ir_a_prediccion").click().run()
     assert not app.exception
-    assert app.title[0].value == "Prediccion de ventas"
+    assert titulo(app) == "Prediccion de ventas"
 
     app.sidebar.button(key="ir_a_dashboard").click().run()
     assert not app.exception
-    assert app.title[0].value == "Dashboard de ventas"
+    assert titulo(app) == "Ventas de 1C Company"
 
 
 def test_la_pagina_de_prediccion_pide_tienda_y_producto():

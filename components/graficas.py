@@ -7,74 +7,118 @@ unica forma de comprobar que de verdad se leen bien.
 Reglas que siguen las cinco, y que no son de estilo:
 
 - **Ningun doble eje Y.** Dos medidas de escalas distintas van en dos
-  paneles, nunca compartiendo eje. Lo pide el inciso 2.d.iv.5 y ademas es el
-  error de grafica mas comun que existe.
-- **Una serie por panel**, asi que no hace falta leyenda: el titulo la nombra.
+  paneles, nunca compartiendo eje. Lo pide el inciso 2.d.iv.5 y ademas es
+  el error de grafica mas comun que existe.
+- **Una serie por panel**, asi que no hace falta leyenda: el encabezado de
+  la tarjeta la nombra.
 - **El color va en la marca; el texto lleva tinta de texto.** Un numero
-  pintado del color de la serie deja de ser legible en cuanto cambia el tema.
-- **Ninguna cifra sobre cada marca.** Para los valores exactos esta la tabla
-  desplegable del inciso 2.d.v.
+  pintado del color de la serie deja de ser legible en cuanto cambia el
+  tema.
+- **Etiqueta selectiva, nunca una cifra sobre cada marca.** Se rotula el
+  extremo de cada linea, que es donde esta la lectura, y nada mas. Para
+  los valores exactos esta la tabla desplegable del inciso 2.d.v.
+- **El titulo va en la tarjeta, no en la figura.** Asi todas comparten
+  tipografia y distancia al contenido, cosa que Plotly no puede garantizar
+  porque dibuja su titulo con sus propias reglas. `titulo` existe para la
+  exportacion a PNG, donde la figura viaja sola y tiene que decir que es.
+
+Especificaciones fijas de marca, iguales en las cinco: linea de 2 px con
+union redonda, punto de extremo de 9 px con un anillo de 2 px del color de
+la superficie, barras con las esquinas de 4 px por el lado del dato y
+topadas a 24 px de grosor, y rejilla de un solo paso sobre el fondo.
 """
 
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-ALTURA = 420
+ALTURA = 400
 ALTURA_DOBLE = 520
-MARGEN = {"l": 10, "r": 20, "t": 60, "b": 24}
+# El margen derecho no es decoracion: es donde viven las etiquetas del
+# extremo de las barras y de las lineas. Sin el, la ultima cifra -- que
+# suele ser la mayor -- se corta justo por la mitad.
+MARGEN = {"l": 8, "r": 64, "t": 16, "b": 20}
+MARGEN_TITULADO = {"l": 8, "r": 64, "t": 60, "b": 20}
+
+GROSOR_LINEA = 2
+PUNTO_EXTREMO = 9
+ANILLO = 2
+RADIO_BARRA = 4
+SEPARACION_CELDA = 2
 
 
 def _base(
-    fig: go.Figure, color: dict, titulo: str, altura: int = ALTURA
+    fig: go.Figure,
+    color: dict,
+    titulo: str | None = None,
+    altura: int = ALTURA,
 ) -> go.Figure:
     """Aplica a cualquier figura la cromatica y el aire comunes.
 
     Args:
         fig: Figura a vestir.
         color: Paleta del tema activo.
-        titulo: Titulo, alineado a la izquierda.
+        titulo: Titulo dentro de la figura. Normalmente `None`, porque lo
+            pone la tarjeta; se usa al exportar a PNG.
         altura: Altura en pixeles.
 
     Returns:
         La misma figura, ya vestida.
     """
     fig.update_layout(
-        title={
-            "text": titulo,
-            "x": 0,
-            "xanchor": "left",
-            "font": {"size": 17, "color": color["tinta"]},
-        },
         height=altura,
-        margin=MARGEN,
+        margin=MARGEN_TITULADO if titulo else MARGEN,
         paper_bgcolor=color["superficie"],
         plot_bgcolor=color["superficie"],
         font={"color": color["tinta_suave"], "size": 12},
         showlegend=False,
-        # Extremos redondeados de 4 px en las barras. Va en el layout y no
-        # en cada traza: en la traza, Plotly lo acepta y lo ignora.
-        barcornerradius=4,
+        barcornerradius=RADIO_BARRA,
         hoverlabel={
             "bgcolor": color["superficie"],
-            "font": {"color": color["tinta"]},
+            "bordercolor": color["rejilla"],
+            "font": {"color": color["tinta"], "size": 12},
         },
     )
-    fig.update_xaxes(
-        gridcolor=color["rejilla"],
-        linecolor=color["eje"],
-        zeroline=False,
-        tickfont={"color": color["tinta_suave"]},
-        title_font={"color": color["tinta_suave"]},
-    )
-    fig.update_yaxes(
-        gridcolor=color["rejilla"],
-        linecolor=color["eje"],
-        zeroline=False,
-        tickfont={"color": color["tinta_suave"]},
-        title_font={"color": color["tinta_suave"]},
-    )
+    if titulo:
+        fig.update_layout(
+            title={
+                "text": titulo,
+                "x": 0,
+                "xanchor": "left",
+                "font": {"size": 17, "color": color["tinta"]},
+            }
+        )
+    ejes = {
+        "gridcolor": color["rejilla"],
+        "linecolor": color["eje"],
+        "zeroline": False,
+        "tickfont": {"color": color["tinta_suave"], "size": 11},
+        "title_font": {"color": color["tinta_suave"], "size": 11},
+    }
+    fig.update_xaxes(**ejes)
+    fig.update_yaxes(**ejes)
     return fig
+
+
+def _subtitulos(fig: go.Figure, color: dict) -> None:
+    """Da a los titulos de panel el peso de un rotulo, no el de un titulo.
+
+    Cada rotulo se alinea con el borde izquierdo **de su propio panel**, no
+    con el de la figura. Alinearlos todos a cero funciona mientras los
+    paneles estan apilados; en cuanto van uno al lado del otro, los dos
+    rotulos aterrizan en el mismo sitio y se pisan.
+
+    Args:
+        fig: Figura con subpaneles.
+        color: Paleta del tema activo.
+    """
+    for indice, anotacion in enumerate(fig.layout.annotations):
+        anotacion.font.color = color["tinta_suave"]
+        anotacion.font.size = 11
+        anotacion.xanchor = "left"
+        eje = fig.layout[f"xaxis{indice + 1 if indice else ''}"]
+        if eje is not None and eje.domain is not None:
+            anotacion.x = eje.domain[0]
 
 
 def _ordenar(tabla: pd.DataFrame) -> pd.DataFrame:
@@ -115,15 +159,57 @@ def _tonos(tabla: pd.DataFrame, tono: str, apagado: str) -> list[str]:
     return [apagado if a else tono for a in tabla["agregada"]]
 
 
-def evolucion_mensual(serie: pd.DataFrame, color: dict) -> go.Figure:
+def _hueco(filas: int, alto: int, tope: int = 24) -> float:
+    """Calcula el hueco entre barras para que ninguna pase del tope.
+
+    Una barra que llena su carril entero se lee como un bloque de color,
+    no como una medida. El aire sobrante del carril es parte de la marca.
+
+    Args:
+        filas: Cuantas barras hay.
+        alto: Pixeles disponibles para el area de dibujo.
+        tope: Grosor maximo de una barra, en pixeles.
+
+    Returns:
+        La proporcion de hueco, entre 0,15 y 0,7.
+    """
+    if filas <= 0:
+        return 0.3
+    carril = alto / filas
+    return min(0.7, max(0.15, 1 - tope / carril))
+
+
+def _compacto(valor: float) -> str:
+    """Escribe una cifra de forma breve para una etiqueta de extremo.
+
+    Args:
+        valor: La cifra.
+
+    Returns:
+        El numero abreviado con su sufijo.
+    """
+    for corte, sufijo in ((1e9, "MM"), (1e6, "M"), (1e3, "k")):
+        if abs(valor) >= corte:
+            return f"{valor / corte:,.1f} {sufijo}".replace(".", ",")
+    return f"{valor:,.0f}".replace(",", "\u2009")
+
+
+def evolucion_mensual(
+    serie: pd.DataFrame, color: dict, titulo: str | None = None
+) -> go.Figure:
     """Como evolucionan las ventas mes a mes.
 
     Dos paneles apilados que comparten el eje de tiempo: unidades arriba,
     ingresos abajo. **No** un doble eje Y.
 
+    Solo se rotula el ultimo punto de cada linea. Una cifra sobre cada uno
+    de los treinta y cinco meses no se lee; la del extremo si, porque es
+    la que cierra la lectura.
+
     Args:
         serie: Salida de `datos.por_mes`.
         color: Paleta del tema activo.
+        titulo: Titulo dentro de la figura, solo para exportar a PNG.
 
     Returns:
         La figura.
@@ -132,8 +218,8 @@ def evolucion_mensual(serie: pd.DataFrame, color: dict) -> go.Figure:
         rows=2,
         cols=1,
         shared_xaxes=True,
-        vertical_spacing=0.09,
-        subplot_titles=("Unidades vendidas", "Ingresos"),
+        vertical_spacing=0.08,
+        subplot_titles=("UNIDADES VENDIDAS", "INGRESOS"),
     )
     for fila, (columna, tono) in enumerate(
         (("unidades", color["serie_1"]), ("ingresos", color["serie_2"])), 1
@@ -142,53 +228,111 @@ def evolucion_mensual(serie: pd.DataFrame, color: dict) -> go.Figure:
             go.Scatter(
                 x=serie["etiqueta"],
                 y=serie[columna],
-                mode="lines+markers",
-                line={"color": tono, "width": 2},
-                marker={"size": 5, "color": tono},
+                mode="lines",
+                line={
+                    "color": tono,
+                    "width": GROSOR_LINEA,
+                    "shape": "spline",
+                    "smoothing": 0.4,
+                },
+                fill="tozeroy",
+                fillcolor=_lavado(tono),
                 name=columna,
-                hovertemplate="%{x}<br>%{y:,.0f}<extra></extra>",
+                hovertemplate="%{y:,.0f}<extra></extra>",
             ),
             row=fila,
             col=1,
         )
-    for anotacion in fig.layout.annotations:
-        anotacion.font.color = color["tinta_suave"]
-        anotacion.font.size = 12
-        anotacion.x = 0
-        anotacion.xanchor = "left"
+        if serie.empty:
+            continue
+        ultimo = serie.iloc[-1]
+        fig.add_trace(
+            go.Scatter(
+                x=[ultimo["etiqueta"]],
+                y=[ultimo[columna]],
+                mode="markers+text",
+                marker={
+                    "size": PUNTO_EXTREMO,
+                    "color": tono,
+                    "line": {"width": ANILLO, "color": color["superficie"]},
+                },
+                text=[f"  {_compacto(float(ultimo[columna]))}"],
+                textposition="middle right",
+                textfont={"color": color["tinta"], "size": 12},
+                cliponaxis=False,
+                hoverinfo="skip",
+            ),
+            row=fila,
+            col=1,
+        )
+    _subtitulos(fig, color)
     fig.update_layout(hovermode="x unified")
-    return _base(fig, color, "Evolucion mensual de las ventas", ALTURA_DOBLE)
+    fig.update_xaxes(
+        showspikes=True,
+        spikemode="across",
+        spikethickness=1,
+        spikedash="solid",
+        spikecolor=color["eje"],
+    )
+    fig.update_xaxes(showgrid=False)
+    return _base(fig, color, titulo, ALTURA_DOBLE)
 
 
-def ventas_por_tienda(serie: pd.DataFrame, color: dict) -> go.Figure:
+def _lavado(tono: str) -> str:
+    """Convierte un color de serie en su relleno de area.
+
+    El relleno es un lavado del mismo tono, no un bloque saturado: su
+    trabajo es decir "de aqui hacia abajo", no competir con la linea.
+
+    Args:
+        tono: Color de la serie, en `#rrggbb`.
+
+    Returns:
+        El mismo color con transparencia.
+    """
+    r, g, b = (int(tono[i : i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},0.10)"
+
+
+def ventas_por_tienda(
+    serie: pd.DataFrame, color: dict, titulo: str | None = None
+) -> go.Figure:
     """Que tiendas venden mas, en barras ordenadas.
 
     Args:
         serie: Salida de `datos.por_tienda`.
         color: Paleta del tema activo.
+        titulo: Titulo dentro de la figura, solo para exportar a PNG.
 
     Returns:
         La figura.
     """
     serie = _ordenar(serie)
+    alto = max(ALTURA, 30 * len(serie) + 80)
     fig = go.Figure(
         go.Bar(
             x=serie["unidades"],
             y=serie["nombre_es"],
             orientation="h",
             marker={"color": _tonos(serie, color["serie_1"], color["eje"])},
+            text=[_compacto(float(v)) for v in serie["unidades"]],
+            textposition="outside",
+            textfont={"color": color["tinta_suave"], "size": 11},
+            cliponaxis=False,
             hovertemplate="%{y}<br>%{x:,.0f} unidades<extra></extra>",
         )
     )
-    fig.update_layout(bargap=0.3)
-    fig.update_xaxes(title="unidades")
-    return _base(
-        fig, color, "Ventas por tienda", max(ALTURA, 26 * len(serie) + 120)
-    )
+    fig.update_layout(bargap=_hueco(len(serie), alto - 80))
+    fig.update_xaxes(showticklabels=False, showgrid=False, visible=False)
+    fig.update_yaxes(showgrid=False, ticklabelposition="outside")
+    return _base(fig, color, titulo, alto)
 
 
 def categorias_y_productos(
-    categorias: pd.DataFrame, productos: pd.DataFrame, color: dict
+    categorias: pd.DataFrame,
+    productos: pd.DataFrame,
+    color: dict,
+    titulo: str | None = None,
 ) -> go.Figure:
     """Que categorias y que productos concentran la venta.
 
@@ -199,6 +343,7 @@ def categorias_y_productos(
         categorias: Salida de `datos.por_categoria`.
         productos: Salida de `datos.top_productos`.
         color: Paleta del tema activo.
+        titulo: Titulo dentro de la figura, solo para exportar a PNG.
 
     Returns:
         La figura.
@@ -206,9 +351,11 @@ def categorias_y_productos(
     fig = make_subplots(
         rows=1,
         cols=2,
-        horizontal_spacing=0.32,
-        subplot_titles=("Por categoria", "Productos mas vendidos"),
+        horizontal_spacing=0.33,
+        subplot_titles=("POR CATEGORIA", "PRODUCTOS MAS VENDIDOS"),
     )
+    filas = max(len(categorias), len(productos))
+    alto = max(ALTURA, 30 * filas + 110)
     for columna, tabla, tono in (
         (1, _ordenar(categorias), color["serie_1"]),
         (2, _ordenar(productos), color["serie_2"]),
@@ -219,20 +366,25 @@ def categorias_y_productos(
                 y=tabla["nombre_es"],
                 orientation="h",
                 marker={"color": _tonos(tabla, tono, color["eje"])},
+                text=[_compacto(float(v)) for v in tabla["unidades"]],
+                textposition="outside",
+                textfont={"color": color["tinta_suave"], "size": 11},
+                cliponaxis=False,
                 hovertemplate="%{y}<br>%{x:,.0f} unidades<extra></extra>",
             ),
             row=1,
             col=columna,
         )
-    for anotacion in fig.layout.annotations:
-        anotacion.font.color = color["tinta_suave"]
-        anotacion.font.size = 12
-    fig.update_layout(bargap=0.3)
-    alto = max(ALTURA, 24 * max(len(categorias), len(productos)) + 140)
-    return _base(fig, color, "Ventas por categoria y producto", alto)
+    _subtitulos(fig, color)
+    fig.update_layout(bargap=_hueco(filas, alto - 110))
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(showgrid=False)
+    return _base(fig, color, titulo, alto)
 
 
-def mapa_de_calor(tabla: pd.DataFrame, color: dict) -> go.Figure:
+def mapa_de_calor(
+    tabla: pd.DataFrame, color: dict, titulo: str | None = None
+) -> go.Figure:
     """Cuando vende cada categoria, como porcentaje de su propio pico.
 
     Magnitud continua, asi que la escala es de **un solo tono**, de claro a
@@ -247,6 +399,7 @@ def mapa_de_calor(tabla: pd.DataFrame, color: dict) -> go.Figure:
     Args:
         tabla: Salida de `datos.mapa_de_calor`, en formato ancho.
         color: Paleta del tema activo.
+        titulo: Titulo dentro de la figura, solo para exportar a PNG.
 
     Returns:
         La figura.
@@ -262,31 +415,33 @@ def mapa_de_calor(tabla: pd.DataFrame, color: dict) -> go.Figure:
             ],
             zmin=0,
             zmax=100,
+            # El hueco entre celdas lo hace el color de la superficie, no
+            # un borde: un borde anade tinta que no es dato.
+            xgap=SEPARACION_CELDA,
+            ygap=SEPARACION_CELDA,
             hovertemplate=(
                 "%{y}<br>%{x}<br>%{z:.0f} % de su mejor mes<extra></extra>"
             ),
             colorbar={
                 "title": {
                     "text": "% del<br>mejor mes",
-                    "font": {"color": color["tinta_suave"]},
+                    "font": {"color": color["tinta_suave"], "size": 11},
                 },
-                "tickfont": {"color": color["tinta_suave"]},
+                "tickfont": {"color": color["tinta_suave"], "size": 11},
                 "outlinewidth": 0,
-                "thickness": 12,
+                "thickness": 10,
+                "len": 0.85,
             },
         )
     )
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(showgrid=False)
-    return _base(
-        fig,
-        color,
-        "Estacionalidad por categoria",
-        max(ALTURA, 26 * len(tabla) + 150),
-    )
+    fig.update_xaxes(showgrid=False, showline=False)
+    fig.update_yaxes(showgrid=False, showline=False)
+    return _base(fig, color, titulo, max(ALTURA, 28 * len(tabla) + 130))
 
 
-def estacionalidad(serie: pd.DataFrame, color: dict) -> go.Figure:
+def estacionalidad(
+    serie: pd.DataFrame, color: dict, titulo: str | None = None
+) -> go.Figure:
     """Que meses del ano venden mas, promediando los anos disponibles.
 
     Dos paneles, de nuevo, porque unidades e ingresos no comparten escala.
@@ -294,6 +449,7 @@ def estacionalidad(serie: pd.DataFrame, color: dict) -> go.Figure:
     Args:
         serie: Salida de `datos.estacionalidad`.
         color: Paleta del tema activo.
+        titulo: Titulo dentro de la figura, solo para exportar a PNG.
 
     Returns:
         La figura.
@@ -301,31 +457,40 @@ def estacionalidad(serie: pd.DataFrame, color: dict) -> go.Figure:
     fig = make_subplots(
         rows=1,
         cols=2,
-        horizontal_spacing=0.12,
+        horizontal_spacing=0.1,
         subplot_titles=(
-            "Unidades (promedio por mes)",
-            "Ingresos (promedio por mes)",
+            "UNIDADES, PROMEDIO POR MES",
+            "INGRESOS, PROMEDIO POR MES",
         ),
     )
     for columna, campo, tono in (
         (1, "unidades", color["serie_1"]),
         (2, "ingresos", color["serie_2"]),
     ):
+        # El mes mas fuerte se queda con el color pleno y el resto se
+        # atenua: el punto de la grafica es cual destaca, y resaltarlo es
+        # mas directo que obligar a comparar doce alturas parecidas.
+        if serie.empty:
+            tonos = []
+        else:
+            cima = serie[campo].max()
+            tonos = [
+                tono if v == cima else color["atenuado"] for v in serie[campo]
+            ]
         fig.add_trace(
             go.Bar(
                 x=serie["nombre"],
                 y=serie[campo],
-                marker={"color": tono},
+                marker={"color": tonos},
                 hovertemplate="%{x}<br>%{y:,.0f}<extra></extra>",
             ),
             row=1,
             col=columna,
         )
-    for anotacion in fig.layout.annotations:
-        anotacion.font.color = color["tinta_suave"]
-        anotacion.font.size = 12
-    fig.update_layout(bargap=0.25)
-    return _base(fig, color, "Estacionalidad: promedio por mes del ano")
+    _subtitulos(fig, color)
+    fig.update_layout(bargap=0.45)
+    fig.update_xaxes(showgrid=False)
+    return _base(fig, color, titulo, ALTURA)
 
 
 def sin_datos(color: dict, mensaje: str) -> go.Figure:
@@ -346,4 +511,83 @@ def sin_datos(color: dict, mensaje: str) -> go.Figure:
     )
     fig.update_xaxes(visible=False)
     fig.update_yaxes(visible=False)
-    return _base(fig, color, "", 220)
+    return _base(fig, color, None, 220)
+
+
+def prediccion_en_contexto(
+    historial: list[float],
+    etiquetas: list[str],
+    prediccion: float | None,
+    etiqueta_prediccion: str,
+    color: dict,
+) -> go.Figure:
+    """La prediccion dibujada al final del historial del par.
+
+    Un numero solo no se puede juzgar: 0,46 unidades puede ser mucho o
+    poco segun lo que venia pasando. Puesto al final de su propia serie,
+    se lee de inmediato.
+
+    El punto predicho **no se dibuja como los observados**: va en otro
+    color, hueco, y unido por una linea discontinua. Dibujarlo igual que
+    el resto diria que es un dato medido, y no lo es.
+
+    Args:
+        historial: Unidades observadas, mes a mes.
+        etiquetas: Nombre de cada mes del historial.
+        prediccion: Unidades estimadas, o `None` si la fila fallo.
+        etiqueta_prediccion: Nombre del mes que se predice.
+        color: Paleta del tema activo.
+
+    Returns:
+        La figura.
+    """
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=etiquetas,
+            y=historial,
+            mode="lines",
+            line={"color": color["serie_1"], "width": GROSOR_LINEA},
+            fill="tozeroy",
+            fillcolor=_lavado(color["serie_1"]),
+            name="observado",
+            hovertemplate="%{x}<br>%{y:,.0f} unidades<extra></extra>",
+        )
+    )
+    if prediccion is not None and historial:
+        fig.add_trace(
+            go.Scatter(
+                x=[etiquetas[-1], etiqueta_prediccion],
+                y=[historial[-1], prediccion],
+                mode="lines",
+                line={
+                    "color": color["serie_2"],
+                    "width": GROSOR_LINEA,
+                    "dash": "dot",
+                },
+                hoverinfo="skip",
+            )
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=[etiqueta_prediccion],
+                y=[prediccion],
+                mode="markers+text",
+                marker={
+                    "size": PUNTO_EXTREMO + 2,
+                    "color": color["superficie"],
+                    "line": {"width": 2, "color": color["serie_2"]},
+                },
+                text=[f"  {prediccion:,.2f}".replace(".", ",")],
+                textposition="middle right",
+                textfont={"color": color["tinta"], "size": 12},
+                cliponaxis=False,
+                hovertemplate=(
+                    "%{x}<br>%{y:,.2f} unidades estimadas<extra></extra>"
+                ),
+            )
+        )
+    # Treinta y cinco rotulos en una figura de 230 px de alto no se leen;
+    # se dejan unos doce y la curva se entiende igual.
+    fig.update_xaxes(showgrid=False, nticks=12)
+    return _base(fig, color, None, 230)

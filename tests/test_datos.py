@@ -213,3 +213,27 @@ def test_par_tipico_con_panel_vacio_falla_claro():
     )
     with pytest.raises(ValueError, match="vacio"):
         datos.par_tipico(vacio)
+
+
+def test_cada_indicador_trae_su_propia_serie(panel, tiendas):
+    """Cuatro minigraficas distintas, no la misma curva repetida.
+
+    Dos tarjetas con la misma curva debajo se leen como un error de la
+    aplicacion, aunque las cifras de arriba sean correctas.
+    """
+    series = [tuple(k["serie"]) for k in datos.kpis(panel, panel, tiendas)]
+    assert all(series)
+    assert len(set(series)) == len(series)
+
+
+def test_el_historial_devuelve_un_valor_por_mes(panel):
+    """La serie del par cubre todos los meses previos, con ceros.
+
+    Un mes sin ventas es un cero, no un hueco: si se omitiera, la curva
+    uniria dos meses distantes con una recta y se leeria como si entre
+    medias hubiese habido venta.
+    """
+    h = datos.historial_del_par(panel, shop_id=1, item_id=10, mes=12)
+    assert len(h["serie"]) == 12
+    assert h["serie"][0] == 5.0
+    assert h["serie"][2] == 0.0

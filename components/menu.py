@@ -3,6 +3,11 @@
 Se construye a mano en vez de con `st.navigation` porque el enunciado pide
 tarjetas con icono, nombre y una frase descriptiva, y la navegacion nativa
 solo admite icono y nombre.
+
+La tarjeta activa se distingue por **dos** senales a la vez: el boton pasa
+a color primario y su texto cambia a "Estas aqui". Con una sola senal, y
+mas si es de color, quien no distingue bien los tonos se queda sin saber
+donde esta.
 """
 
 import streamlit as st
@@ -32,16 +37,20 @@ def dibujar(api_viva: bool) -> str:
     """
     activa = pagina_activa()
     with st.sidebar:
-        st.markdown(f"### {config.TITULO}")
-        st.caption(config.SUBTITULO)
-        st.divider()
+        st.html(
+            f'<div class="pfs-marca">{config.SUBTITULO}</div>'
+            f'<div class="pfs-nav" style="margin-bottom:1rem">'
+            f"<b>{config.TITULO}</b>Proyecto #3 · Maestria 4T 2026</div>"
+        )
         for pagina in config.PAGINAS:
             es_activa = pagina["clave"] == activa
             with st.container(border=True):
-                st.markdown(f"**{pagina['nombre']}**")
-                st.caption(pagina["frase"])
+                st.html(
+                    f'<div class="pfs-nav"><b>{pagina["nombre"]}</b>'
+                    f"{pagina['frase']}</div>"
+                )
                 st.button(
-                    "Ver" if not es_activa else "Estas aqui",
+                    "Estas aqui" if es_activa else "Ver",
                     key=f"ir_a_{pagina['clave']}",
                     icon=pagina["icono"],
                     type="primary" if es_activa else "secondary",
@@ -50,7 +59,6 @@ def dibujar(api_viva: bool) -> str:
                     on_click=_ir_a,
                     args=(pagina["clave"],),
                 )
-        st.divider()
         estado(api_viva)
     return pagina_activa()
 
@@ -59,17 +67,21 @@ def estado(api_viva: bool) -> None:
     """Ensena si el API esta disponible y donde se esta buscando.
 
     Se ensena siempre, no solo cuando falla: que el usuario sepa a que
-    direccion se esta llamando ahorra la mitad de las confusiones cuando la
-    prediccion no responde.
+    direccion se esta llamando ahorra la mitad de las confusiones cuando
+    la prediccion no responde.
 
     Args:
         api_viva: Si el API responde.
     """
+    st.html('<div class="pfs-marca" style="margin-top:1.1rem">Servicio</div>')
     if api_viva:
         st.success("API disponible", icon=":material/check_circle:")
     else:
         st.error("API sin responder", icon=":material/error:")
-    st.caption(f"`{config.URL_API}`")
+    st.html(
+        f'<div class="pfs-pie" style="margin-top:0.35rem">'
+        f"<code>{config.URL_API}</code></div>"
+    )
 
 
 def _ir_a(clave: str) -> None:

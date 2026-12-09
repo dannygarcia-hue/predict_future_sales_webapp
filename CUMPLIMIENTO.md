@@ -16,7 +16,7 @@ motivo está explicado abajo, no escondido en la tabla.
 | 2.c | Menú lateral de dos tarjetas con ícono, nombre y frase | `components/menu.py` | ✅ |
 | 2.d.i | No subir `sales_train.csv`; agregado ligero con caché | `data/` (8,5 MB), `core/estado.py` | ✅ |
 | 2.d.ii | Tres filtros en fila horizontal | `components/filtros.py` | ✅ |
-| 2.d.iii | Cuatro KPIs con variación porcentual | `components/kpis.py`, `services/datos.py:kpis` | ✅ |
+| 2.d.iii | Cuatro KPIs con variación porcentual | `components/kpis.py`, `services/datos.py:kpis`; cada uno con su propia serie | ✅ |
 | 2.d.iv.1 | Evolución mensual | `graficas.evolucion_mensual` | ✅ |
 | 2.d.iv.2 | Ventas por tienda, barras ordenadas | `graficas.ventas_por_tienda` | ✅ |
 | 2.d.iv.3 | Ventas por categoría y productos más vendidos | `graficas.categorias_y_productos` | ✅ |
@@ -29,7 +29,7 @@ motivo está explicado abajo, no escondido en la tabla.
 | 2.e.ii | Slider para continuas, numérico para discretas | — | **no aplica (1)** |
 | 2.e.iii | Valores iniciales de una combinación típica | `datos.par_tipico` | ✅ |
 | 2.e.iii | «No disponible» → `null` | `api.a_json` | ✅ |
-| 2.e.iv | Botón → `/predict_one_row` → modal con predicción, fecha y UUID | `formulario.modal_una` | ✅ |
+| 2.e.iv | Botón → `/predict_one_row` → modal con predicción, fecha y UUID | `formulario.modal_una`; además dibuja la predicción al final del historial del par | ✅ |
 | 2.e (nota) | Si el modelo calcula los *lags* solo, documentarlo | README, sección «Por qué el formulario tiene dos controles» | ✅ |
 | 2.f.i | Matriz: filas = variables, columnas = pares | `formulario.varias_combinaciones` | **con matiz (2)** |
 | 2.f.ii | Las continuas, con campo numérico | — | **no aplica (1)** |
@@ -37,7 +37,7 @@ motivo está explicado abajo, no escondido en la tabla.
 | 2.f.iv | Botón → `/predict_multiple_rows` → modal con tabla: par, predicción, fecha, UUID y error | `formulario.modal_varias` | ✅ |
 | 2.g | Tres mensajes distintos en español | `services/api.py`, `views/prediccion.py:AYUDA` | ✅ |
 | 2.h | Validaciones de coherencia en la app | README, sección final | ✅ |
-| 2.i | Paleta sobria, temas claro y oscuro, gráficas ajustadas al tema | `.streamlit/config.toml`, `core/estado.py:tema` | ✅ |
+| 2.i | Paleta sobria, temas claro y oscuro, gráficas ajustadas al tema | `.streamlit/config.toml` (API de tema de 1.68), `components/estilo.py`, `core/estado.py:tema` | ✅ |
 
 ## 3. Calidad
 
@@ -109,8 +109,8 @@ se muestre con su identificador.
 
 ```bash
 make lint        # ruff check + ruff format --check
-make probar      # 84 pruebas
-make figuras     # 10 PNG en revision/ para mirar las gráficas
+make probar      # 87 pruebas
+make figuras     # 12 PNG en revision/ para mirar las gráficas
 ```
 
 Comprobación contra el API real, con el API levantado en el 8000: salud,

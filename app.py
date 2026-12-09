@@ -11,8 +11,8 @@ importa Streamlit: se puede probar sin servidor.
 
 import streamlit as st
 
-from components import menu
-from core import config
+from components import estilo, menu
+from core import config, estado
 from services import api
 from views import dashboard, prediccion
 
@@ -30,6 +30,7 @@ def principal() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
+    estilo.aplicar(estado.tema())
     activa = menu.dibujar(_api_viva())
     VISTAS[activa]()
 

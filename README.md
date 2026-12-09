@@ -60,11 +60,14 @@ En Windows, `copy .env.ejemplo .env` y ajustar ahí. `.env` no se versiona.
 - **Tres filtros en una fila**: tiendas, categorías y rango de meses. Los
   multiselect vacíos significan «todas»; obligar a marcar sesenta tiendas
   para ver el total no tendría sentido.
-- **Cuatro indicadores** con su variación respecto al total histórico:
-  unidades, ingresos, venta mensual promedio y tienda líder. El cuarto es
-  categórico, así que en vez de una variación enseña el peso de esa tienda
-  sobre lo filtrado: un porcentaje de variación sobre un nombre no
-  significaría nada.
+- **Cuatro indicadores** con su variación respecto al total histórico y
+  **su propia minigráfica**: unidades, ingresos, precio medio por unidad y
+  tienda líder. Las cuatro series son distintas a propósito — dos tarjetas
+  con la misma curva debajo se leen como un error de la aplicación, aunque
+  las cifras de arriba sean correctas, y hay una prueba que lo vigila. El
+  cuarto es categórico, así que en vez de una variación enseña el peso de
+  esa tienda sobre lo filtrado: un porcentaje de variación sobre un nombre
+  no significaría nada.
 - **Cinco gráficas**: evolución mensual, ventas por tienda, categorías y
   productos, estacionalidad por categoría (mapa de calor) y estacionalidad
   por mes del año.
@@ -75,6 +78,13 @@ En Windows, `copy .env.ejemplo .env` y ajustar ahí. `.env` no se versiona.
 Dos pestañas: una combinación y un lote de 1 a 8, con botones **+** y
 **−**. Cada una termina en un modal con la predicción, la fecha en formato
 `dd/mm/aaaa - HH:mm:ss` y el UUID de la solicitud.
+
+El modal de una combinación no enseña la cifra sola: la dibuja **al final
+de la serie histórica de ese par**. Un número suelto no se puede juzgar —
+0,46 unidades es mucho o poco según lo que venía pasando— y puesto al final
+de su curva se lee solo. El punto predicho va hueco y unido por una línea
+discontinua: dibujarlo igual que los observados diría que es un dato
+medido, y no lo es.
 
 ---
 
@@ -134,7 +144,7 @@ views/
   prediccion.py        la página de predicción
 scripts/
   exportar_figuras.py  exporta las gráficas a PNG para revisarlas
-tests/                 84 pruebas
+tests/                 87 pruebas
 data/                  los cinco archivos del agregado
 ```
 
@@ -205,6 +215,20 @@ Las cinco siguen las mismas reglas, y ninguna es de estilo:
   color y las otras catorce quedan en un tono plano. Comparar magnitudes
   entre categorías ya lo hace la gráfica de barras; esta responde *cuándo*
   vende cada una.
+- **Etiqueta selectiva, nunca una cifra sobre cada marca.** Se rotula el
+  extremo de cada línea y la punta de cada barra, que es donde está la
+  lectura. Una cifra sobre cada uno de los treinta y cinco meses no se lee.
+- **El título va en la tarjeta, no dentro de la figura.** Así todas
+  comparten tipografía y distancia al contenido, cosa que Plotly no puede
+  garantizar porque dibuja su título con sus propias reglas. Las funciones
+  aceptan un título opcional, que solo se usa al exportar a PNG, donde la
+  figura viaja sola y tiene que decir qué es.
+
+Especificaciones fijas de marca, iguales en las cinco: línea de 2 px, punto
+de extremo de 9 px con un anillo de 2 px del color de la superficie, barras
+con esquinas de 4 px por el lado del dato y **topadas a 24 px de grosor**
+(una barra que llena su carril entero se lee como un bloque de color, no
+como una medida), y 2 px de separación entre celdas del mapa de calor.
 
 La paleta se adoptó de la guía de visualización **sin retocar, junto con
 sus superficies exactas** (`#ffffff` en claro, `#191919` en oscuro), que es
@@ -217,7 +241,7 @@ Un validador de color comprueba contrastes; no comprueba si una etiqueta
 se solapa con la de al lado. Para eso:
 
 ```bash
-make figuras     # deja 10 PNG en revision/, las 5 gráficas × 2 temas
+make figuras     # deja 12 PNG en revision/, las 6 gráficas × 2 temas
 ```
 
 Ese paso encontró tres defectos reales que ninguna prueba habría visto:
@@ -226,11 +250,28 @@ el panel contiguo y el mapa de calor plano.
 
 ---
 
-## Temas claro y oscuro
+## Diseño, temas claro y oscuro
 
-Están los dos en `.streamlit/config.toml`, en secciones `[theme.light]` y
-`[theme.dark]` separadas. **No se fija `base`**: fijarlo deja sin efecto el
-selector de tema y la aplicación se vería siempre igual.
+Casi todo el aspecto sale de `.streamlit/config.toml`. Streamlit 1.68 expone
+como opciones oficiales el radio de las esquinas, los bordes, la escala
+tipográfica, el tamaño de la cifra de un indicador y hasta la paleta de los
+gráficos. **Eso es lo que conviene usar**: sobrevive a las actualizaciones,
+se aplica a los dos temas solo y no depende de los nombres internos del DOM,
+que cambian entre versiones.
+
+En `components/estilo.py` queda únicamente lo que esa API no puede expresar
+—cabecera de página, encabezado de tarjeta, rótulos de sección y la cifra
+grande del resultado— con clases propias con prefijo `pfs-`, dibujadas con
+HTML nuestro, no con selectores contra las clases de Streamlit.
+
+La relación entre las dos superficies de la paleta se respeta: el área
+principal es la **superficie de gráfica** (`#ffffff` / `#191919`), que es
+contra la que se midieron los contrastes de las series, y la barra lateral
+es el **plano de página** (`#f9f9f9` / `#0b0b0b`), un paso por detrás.
+
+Los dos temas están en secciones `[theme.light]` y `[theme.dark]`
+separadas. **No se fija `base`**: fijarlo deja sin efecto el selector de
+tema y la aplicación se vería siempre igual.
 
 El tema oscuro no es el claro invertido. Cada paso de color está elegido
 contra el fondo sobre el que se va a dibujar.
@@ -281,7 +322,7 @@ que ver con lo que se pidió.
 ## Pruebas
 
 ```bash
-make probar      # 84 pruebas
+make probar      # 87 pruebas
 ```
 
 Tres niveles:
@@ -323,6 +364,8 @@ make lint        # ruff check + ruff format --check
 | Dos controles en el formulario | el pipeline solo recibe dos columnas (ver arriba) |
 | El valor inicial es la mediana, no el superventas | un caso extremo no es una combinación típica |
 | El mapa de calor es de categoría × mes | menos filas que tienda × mes y la lectura de negocio es más directa |
+| El diseño va en `config.toml`, no en CSS | la API de tema de Streamlit 1.68 cubre casi todo y no se rompe al actualizar |
+| La predicción se dibuja sobre su historial | una cifra suelta no se puede juzgar |
 | `kaleido` en `requirements.txt` | solo lo usa `make figuras`; la aplicación no lo importa |
 
 ### Validaciones de coherencia (inciso 2.h)

@@ -18,6 +18,7 @@ que esta: ver en que se apoya la prediccion *antes* de pedirla.
 import pandas as pd
 import streamlit as st
 
+from components import estilo, graficas
 from core import config, formato
 from services import api, datos
 
@@ -106,10 +107,14 @@ def una_combinacion(d: datos.Datos) -> dict | None:
     Returns:
         El cuerpo a enviar al API, o `None` si todavia no se pidio nada.
     """
-    izquierda, derecha = st.columns([3, 2], gap="large")
+    izquierda, derecha = st.columns([5, 6], gap="large")
 
-    with izquierda:
-        st.markdown("##### Combinacion a predecir")
+    with izquierda, st.container(border=True):
+        estilo.encabezado(
+            "Combinacion a predecir",
+            "Solo dos datos entran al modelo: la tienda y el producto. "
+            "La categoria acota la lista; no se envia.",
+        )
         por_tienda = dict(
             zip(d.tiendas["nombre_es"], d.tiendas["shop_id"], strict=False)
         )
@@ -146,17 +151,18 @@ def una_combinacion(d: datos.Datos) -> dict | None:
         shop_id = int(por_tienda[nombre_tienda])
 
     with derecha:
-        st.markdown("##### En que se apoya el modelo")
         contexto(d, shop_id, item_id)
 
-    st.caption(
+    st.html(
+        f'<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
         f"Se predice el mes {config.MES_A_PREDECIR} "
-        f"(noviembre de 2015), el primero sin datos observados."
+        f"(noviembre de 2015), el primero sin datos observados.</div>"
     )
     if st.button(
         "Predecir",
         icon=":material/insights:",
         type="primary",
+        width="content",
         key="una_enviar",
     ):
         return {
@@ -170,6 +176,10 @@ def una_combinacion(d: datos.Datos) -> dict | None:
 def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
     """Panel de lectura con lo que el pipeline derivara del par.
 
+    Es un panel de lectura, no un formulario: ninguno de estos valores se
+    envia. Estan aqui para que la prediccion se pueda juzgar, no para que
+    se pueda manipular.
+
     Args:
         d: Datos cargados.
         shop_id: Tienda elegida.
@@ -179,51 +189,92 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int) -> None:
         d.panel, shop_id, item_id, config.MES_A_PREDECIR
     )
     with st.container(border=True):
+        estilo.encabezado(
+            "En que se apoya el modelo",
+            "El pipeline recalcula todo esto por dentro a partir del "
+            "historico. Se ensena para leer la prediccion con criterio.",
+        )
         if not h["meses_con_venta"]:
-            st.info(
-                "Este par no tiene ventas registradas. El modelo lo tratara "
-                "como un arranque desde cero, asi que la prediccion sera "
-                "baja por construccion.",
+            st.warning(
+                "Este par no tiene ventas registradas. El modelo lo "
+                "tratara como un arranque desde cero, asi que la "
+                "prediccion sera baja por construccion.",
                 icon=":material/info:",
             )
+        st.metric(
+            "Unidades vendidas en los 34 meses",
+            formato.decimal(h["unidades_historicas"], 0),
+            delta_description=(
+                f"{h['meses_con_venta']} meses con venta de 34"
+            ),
+            chart_data=h["serie"] or None,
+            chart_type="area",
+            border=True,
+        )
         uno, dos, tres = st.columns(3)
         for columna, titulo, valor in (
             (uno, "Mes 33", h["rezagos"][0]),
             (dos, "Mes 32", h["rezagos"][1]),
             (tres, "Mes 31", h["rezagos"][2]),
         ):
-            columna.metric(titulo, formato.decimal(valor, 1))
-        st.caption(
-            f"Media de los tres meses: **{formato.decimal(h['media_3'], 2)}** "
-            f"· meses con venta: **{h['meses_con_venta']}** de 34 · "
-            f"total historico: "
-            f"**{formato.decimal(h['unidades_historicas'], 0)}** unidades · "
+            columna.metric(titulo, formato.decimal(valor, 1), border=True)
+        st.html(
+            f'<div class="pfs-pie">Media de los tres meses previos: '
+            f"<b>{formato.decimal(h['media_3'], 2)}</b> &middot; "
             f"precio medio observado: "
-            f"**{formato.moneda(h['precio_medio'])}**"
-        )
-        st.caption(
-            "Ninguno de estos valores se envia: el pipeline los recalcula "
-            "por dentro. Estan aqui para leer la prediccion con criterio."
+            f"<b>{formato.moneda(h['precio_medio'])}</b></div>"
         )
 
 
-@st.dialog("Resultado de la prediccion")
-def modal_una(prediccion: api.Prediccion, titulo: str) -> None:
+@st.dialog("Resultado de la prediccion", width="large")
+def modal_una(
+    prediccion: api.Prediccion,
+    titulo: str,
+    contexto_del_par: dict | None = None,
+    meses: list[str] | None = None,
+    color: dict | None = None,
+) -> None:
     """Modal con el resultado de una sola prediccion (inciso 2.f.ii).
+
+    La cifra va acompanada de su propia serie historica. Un numero suelto
+    no se puede juzgar: 0,46 unidades es mucho o poco segun lo que venia
+    pasando en ese par, y puesto al final de su curva se lee solo.
 
     Args:
         prediccion: Lo que devolvio el API.
         titulo: Descripcion legible del par predicho.
+        contexto_del_par: Salida de `datos.historial_del_par`, si se
+            quiere dibujar la serie.
+        meses: Etiqueta de cada mes del historial.
+        color: Paleta del tema activo.
     """
-    st.caption(titulo)
-    st.metric(
-        "Unidades estimadas para noviembre de 2015",
-        formato.decimal(prediccion.unidades, 2),
+    st.html(
+        f'<div class="pfs-pie">{titulo}</div>'
+        f'<div class="pfs-cifra">'
+        f"{formato.decimal(prediccion.unidades, 2)}"
+        f"<small>unidades estimadas para noviembre de 2015</small></div>"
     )
-    st.divider()
-    st.markdown(
-        f"**UUID de la solicitud**  \n`{prediccion.uuid}`  \n\n"
-        f"**Fecha y hora**  \n{prediccion.fecha}"
+    if contexto_del_par and meses and color:
+        st.plotly_chart(
+            graficas.prediccion_en_contexto(
+                contexto_del_par["serie"],
+                meses,
+                prediccion.unidades,
+                "nov 2015",
+                color,
+            ),
+            theme=None,
+            width="stretch",
+            config={"displayModeBar": False},
+        )
+        st.caption(
+            "El punto hueco y la linea discontinua marcan la prediccion: "
+            "no es un dato observado y no se dibuja como si lo fuera."
+        )
+    st.html(
+        f'<div class="pfs-pie">UUID de la solicitud '
+        f"<code>{prediccion.uuid}</code><br>"
+        f"Fecha y hora <code>{prediccion.fecha}</code></div>"
     )
 
 
@@ -249,6 +300,12 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
         Un cuerpo por par, o `None` si todavia no se pidio nada o si lo
         escrito no es valido.
     """
+    estilo.encabezado(
+        "Matriz de combinaciones",
+        "Una fila por combinacion. La tienda se elige de la lista; el "
+        "producto se escribe por ID y se valida contra el catalogo antes "
+        "de enviar nada.",
+    )
     cuantos = _contador()
     nombres = sorted(d.tiendas["nombre_es"].tolist())
     por_tienda = dict(
@@ -287,9 +344,10 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
     buscador(d)
 
     if not st.button(
-        "Predecir el lote",
+        f"Predecir las {cuantos} combinaciones",
         icon=":material/table_rows:",
         type="primary",
+        width="content",
         key="varias_enviar",
     ):
         return None
@@ -417,34 +475,53 @@ def modal_varias(
         predicciones: Lo que devolvio el API, en el orden enviado.
         etiquetas: Descripcion legible de cada par, en el mismo orden.
     """
+    validas = [p.unidades for p in predicciones if p.unidades is not None]
+    fallidas = len(predicciones) - len(validas)
+
+    if validas:
+        st.html(
+            f'<div class="pfs-pie">Suma de las {len(validas)} '
+            f"combinaciones predichas</div>"
+            f'<div class="pfs-cifra">'
+            f"{formato.decimal(sum(validas), 2)}"
+            f"<small>unidades estimadas en total</small></div>"
+        )
+
     tabla = pd.DataFrame(
         {
             "#": range(1, len(predicciones) + 1),
             "Combinacion": etiquetas,
-            "Unidades estimadas": [
-                formato.decimal(p.unidades, 2) for p in predicciones
-            ],
+            "Unidades estimadas": [p.unidades for p in predicciones],
             "Estado": [p.error or "correcto" for p in predicciones],
             "Fecha y hora": [p.fecha for p in predicciones],
             "UUID": [p.uuid for p in predicciones],
         }
     )
-    st.dataframe(tabla, width="stretch", hide_index=True)
+    st.dataframe(
+        tabla,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "#": st.column_config.NumberColumn(width="small"),
+            "Unidades estimadas": st.column_config.NumberColumn(format="%.2f"),
+        },
+    )
 
-    validas = [p.unidades for p in predicciones if p.unidades is not None]
     if validas:
         uno, dos = st.columns(2)
         uno.metric(
-            "Suma de las unidades estimadas", formato.decimal(sum(validas), 2)
-        )
-        dos.metric(
             "Promedio por combinacion",
             formato.decimal(sum(validas) / len(validas), 2),
+            border=True,
         )
-    fallidas = len(predicciones) - len(validas)
+        dos.metric(
+            "Mayor de las estimaciones",
+            formato.decimal(max(validas), 2),
+            border=True,
+        )
     if fallidas:
         st.warning(
-            f"{fallidas} de {len(predicciones)} combinaciones no se pudieron "
-            "predecir. El motivo esta en la columna Estado.",
+            f"{fallidas} de {len(predicciones)} combinaciones no se "
+            "pudieron predecir. El motivo esta en la columna Estado.",
             icon=":material/warning:",
         )

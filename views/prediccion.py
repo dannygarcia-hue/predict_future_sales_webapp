@@ -9,7 +9,7 @@ direcciones internas que no vienen al caso.
 
 import streamlit as st
 
-from components import formulario
+from components import estilo, formulario
 from core import config, estado
 from services import api, datos
 
@@ -37,10 +37,16 @@ def dibujar() -> None:
     """Dibuja la pagina completa."""
     d = estado.obtener_datos()
 
-    st.title("Prediccion de ventas")
-    st.caption(
-        "Las predicciones las calcula el API, no esta aplicacion. Aqui solo "
-        "se arman las combinaciones y se ensena lo que devuelve."
+    estilo.hero(
+        "Prediccion de ventas",
+        "Las predicciones las calcula el API, no esta aplicacion. Aqui "
+        "solo se arman las combinaciones y se ensena lo que devuelve, "
+        "junto al historico que permite juzgarlo.",
+        [
+            ("Mes a predecir", "noviembre 2015"),
+            ("Endpoint", f"{config.URL_API}"),
+            ("Maximo por lote", str(config.MAXIMO_DE_PARES)),
+        ],
     )
 
     una, varias = st.tabs(
@@ -72,7 +78,21 @@ def _una(d: datos.Datos) -> None:
         except api.ErrorDeApi as error:
             _fallo(error)
             return
-    formulario.modal_una(prediccion, _etiqueta(d, cuerpo))
+    historial = datos.historial_del_par(
+        d.panel, cuerpo["shop_id"], cuerpo["item_id"], config.MES_A_PREDECIR
+    )
+    meses = (
+        d.meses.sort_values("date_block_num")["etiqueta"]
+        .head(config.MES_A_PREDECIR)
+        .tolist()
+    )
+    formulario.modal_una(
+        prediccion,
+        _etiqueta(d, cuerpo),
+        historial,
+        meses,
+        config.paleta(estado.tema()),
+    )
 
 
 def _varias(d: datos.Datos) -> None:
@@ -111,7 +131,7 @@ def _etiqueta(d: datos.Datos, cuerpo: dict) -> str:
     producto = datos.etiqueta_de_producto(d.productos).get(
         cuerpo["item_id"], str(cuerpo["item_id"])
     )
-    return f"{tienda} · {producto}"
+    return f"{tienda} &middot; {producto}"
 
 
 def _fallo(error: api.ErrorDeApi) -> None:
