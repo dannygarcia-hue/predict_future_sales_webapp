@@ -1,0 +1,12 @@
+[tool.ruff]
+# PEP 8 al pie de la letra, que es lo que pide el inciso 3.b. El valor por
+# omision de ruff son 88 columnas, que no es PEP 8.
+line-length = 79
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE", "UP", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

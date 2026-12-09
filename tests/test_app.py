@@ -1,0 +1,155 @@
+"""Prueba de humo de la aplicacion completa.
+
+`AppTest` ejecuta `app.py` como lo haria el servidor, pero sin navegador:
+construye el arbol de widgets, corre las dos vistas y recoge cualquier
+excepcion. Es lo unico que detecta un fallo de integracion -- una vista que
+llama a un agregado con el nombre cambiado, un widget con una clave
+repetida -- que ninguna prueba unitaria de `services` puede ver, porque
+ninguna de ellas ejecuta Streamlit.
+
+Lee los datos reales, asi que tarda unos segundos. Es el precio de probar
+la aplicacion de verdad y no una maqueta de ella.
+
+El API no hace falta: sin el, el indicador del menu se pone en rojo y las
+dos paginas siguen dibujandose, que es justamente una de las cosas que
+conviene comprobar.
+"""
+
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+ESPERA = 120
+# AppTest resuelve las rutas relativas contra el archivo que la llama, que
+# aqui es `tests/`, no la raiz del repositorio.
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
+
+
+@pytest.fixture(scope="module")
+def aplicacion() -> AppTest:
+    """Ejecuta la aplicacion una vez y la deja lista para inspeccionar.
+
+    Returns:
+        La aplicacion ya ejecutada.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    return app
+
+
+def test_arranca_sin_excepciones(aplicacion):
+    """La pagina inicial se dibuja entera."""
+    assert not aplicacion.exception
+
+
+def test_el_dashboard_es_la_pagina_inicial(aplicacion):
+    """Se entra por la analitica, no por el formulario."""
+    assert aplicacion.title[0].value == "Dashboard de ventas"
+
+
+def test_el_dashboard_dibuja_los_cuatro_indicadores(aplicacion):
+    """Los cuatro KPIs del inciso 2.d.iii estan presentes."""
+    assert len(aplicacion.metric) == 4
+
+
+def test_el_dashboard_dibuja_las_cinco_graficas(aplicacion):
+    """Las cinco graficas del inciso 2.d.iv estan presentes."""
+    graficas = [
+        e
+        for e in aplicacion.get("arrow_vega_lite_chart")
+        + aplicacion.get("plotly_chart")
+    ]
+    assert len(graficas) == 5
+
+
+def test_el_dashboard_tiene_los_tres_filtros(aplicacion):
+    """Dos multiselect y un deslizador de rango, en una fila."""
+    assert len(aplicacion.multiselect) == 2
+    assert len(aplicacion.select_slider) == 1
+
+
+def test_el_menu_tiene_las_dos_paginas(aplicacion):
+    """El menu lateral ensena las dos tarjetas del inciso 2.c."""
+    claves = {b.key for b in aplicacion.sidebar.button}
+    assert claves == {"ir_a_dashboard", "ir_a_prediccion"}
+
+
+def test_se_puede_ir_a_prediccion_y_volver():
+    """La navegacion funciona en los dos sentidos.
+
+    Se usa una instancia propia y no la compartida porque esta prueba
+    cambia de pagina, y dejar el estado movido afectaria a las demas.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+    assert not app.exception
+    assert app.title[0].value == "Prediccion de ventas"
+
+    app.sidebar.button(key="ir_a_dashboard").click().run()
+    assert not app.exception
+    assert app.title[0].value == "Dashboard de ventas"
+
+
+def test_la_pagina_de_prediccion_pide_tienda_y_producto():
+    """El formulario tiene los dos controles que de verdad entran al modelo.
+
+    Si alguien anadiese campos de precio o de rezago, esta cuenta subiria:
+    son datos que el pipeline no recibe y que darian la falsa impresion de
+    influir en el resultado.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+
+    claves = {s.key for s in app.selectbox}
+    assert {"una_tienda", "una_producto", "una_categoria"} <= claves
+    assert not app.number_input
+
+
+def test_la_matriz_se_controla_con_botones_mas_y_menos():
+    """El inciso 2.f.iii pide botones + y -, no un deslizador.
+
+    Se comprueba ademas que no se pueda bajar de 1 ni subir de 8: los dos
+    limites se aplican deshabilitando el boton, asi que un limite mal
+    puesto no daria error, solo dejaria pedir un lote imposible.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+
+    assert not app.slider
+    assert app.button(key="varias_menos") is not None
+    assert app.button(key="varias_mas") is not None
+
+    # AppTest se niega a pulsar un boton deshabilitado, igual que un
+    # navegador, asi que el propio bucle demuestra donde esta el tope.
+    for _ in range(10):
+        if app.button(key="varias_mas").disabled:
+            break
+        app.button(key="varias_mas").click().run()
+    assert app.session_state["varias_cuantos"] == 8
+
+    for _ in range(10):
+        if app.button(key="varias_menos").disabled:
+            break
+        app.button(key="varias_menos").click().run()
+    assert app.session_state["varias_cuantos"] == 1
+
+
+def test_el_formulario_arranca_en_una_combinacion_tipica():
+    """No arranca en el primer elemento del catalogo (inciso 2.e.iii).
+
+    El producto con el ID 0 es un DVD descatalogado cuyo nombre empieza
+    por un signo de admiracion, que es lo que lo pone el primero de la
+    lista. Arrancar ahi daria una prediccion de cero como primera
+    impresion de la aplicacion.
+    """
+    app = AppTest.from_file(APP, default_timeout=ESPERA)
+    app.run()
+    app.sidebar.button(key="ir_a_prediccion").click().run()
+
+    assert not app.selectbox(key="una_producto").value.endswith("(0)")
+    assert app.selectbox(key="una_categoria").value == "Todas las categorias"

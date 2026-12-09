@@ -1,0 +1,28 @@
+# Fuente de verdad del entorno. Toda libreria que entre al entorno se agrega
+# aqui en el MISMO paso, con la version fijada (inciso 3.c del enunciado).
+#
+#   conda create -n env_predict_future_sales_webapp python=3.11 -y
+#   conda activate env_predict_future_sales_webapp
+#   pip install -r requirements.txt
+#
+# Python 3.11
+
+# --- Aplicacion ---
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.2
+requests==2.34.2
+
+# --- Lectura del panel mensual en parquet; st.dataframe tambien lo exige ---
+pyarrow==26.0.1
+
+# --- Pruebas y calidad ---
+pytest==9.2.0
+ruff==0.17.6
+
+# --- Revision visual de las graficas ---
+# Solo lo usa `make figuras`, que exporta las cinco graficas a PNG en los
+# dos temas para poder mirarlas. La aplicacion no lo importa: un validador
+# de color no comprueba si una etiqueta se solapa con otra, y eso solo se
+# ve mirando. Trae un Chrome propio la primera vez que se ejecuta.
+kaleido==1.5.2

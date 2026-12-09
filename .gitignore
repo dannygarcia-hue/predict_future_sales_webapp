@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Nunca se versiona: puede llevar la direccion real del API y credenciales.
+.env
+
+# Imagenes de comprobacion de las graficas: se regeneran con `make figuras`.
+revision/
