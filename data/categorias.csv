@@ -8,7 +8,7 @@ item_category_id,nombre_es,grupo_es,nombre_original
 6,Accesorios - XBOX 360,Accesorios,Аксессуары - XBOX 360
 7,Accesorios - XBOX ONE,Accesorios,Аксессуары - XBOX ONE
 8,Entradas (digital),Entradas,Билеты (Цифра)
-9,Envio de mercancia,Envio de mercancia,Доставка товара
+9,Envío de mercancía,Envío de mercancía,Доставка товара
 10,Consolas - PS2,Consolas,Игровые консоли - PS2
 11,Consolas - PS3,Consolas,Игровые консоли - PS3
 12,Consolas - PS4,Consolas,Игровые консоли - PS4
@@ -29,9 +29,9 @@ item_category_id,nombre_es,grupo_es,nombre_original
 27,Videojuegos MAC - Digital,Videojuegos MAC,Игры MAC - Цифра
 28,Videojuegos PC - Ediciones adicionales,Videojuegos PC,Игры PC - Дополнительные издания
 29,Videojuegos PC - Ediciones de coleccionista,Videojuegos PC,Игры PC - Коллекционные издания
-30,Videojuegos PC - Ediciones estandar,Videojuegos PC,Игры PC - Стандартные издания
+30,Videojuegos PC - Ediciones estándar,Videojuegos PC,Игры PC - Стандартные издания
 31,Videojuegos PC - Digital,Videojuegos PC,Игры PC - Цифра
-32,"Tarjetas de pago (Cine, Musica, Videojuegos)",Tarjetas de pago,"Карты оплаты (Кино, Музыка, Игры)"
+32,"Tarjetas de pago (Cine, Música, Videojuegos)",Tarjetas de pago,"Карты оплаты (Кино, Музыка, Игры)"
 33,Tarjetas de pago - Live!,Tarjetas de pago,Карты оплаты - Live!
 34,Tarjetas de pago - Live! (Digital),Tarjetas de pago,Карты оплаты - Live! (Цифра)
 35,Tarjetas de pago - PSN,Tarjetas de pago,Карты оплаты - PSN
@@ -40,26 +40,26 @@ item_category_id,nombre_es,grupo_es,nombre_original
 38,Cine - Blu-Ray 3D,Cine,Кино - Blu-Ray 3D
 39,Cine - Blu-Ray 4K,Cine,Кино - Blu-Ray 4K
 40,Cine - DVD,Cine,Кино - DVD
-41,Cine - Edicion de coleccionista,Cine,Кино - Коллекционное
+41,Cine - Edición de coleccionista,Cine,Кино - Коллекционное
 42,Libros - Artbooks y enciclopedias,Libros,"Книги - Артбуки, энциклопедии"
 43,Libros - Audiolibros,Libros,Книги - Аудиокниги
 44,Libros - Audiolibros (Digital),Libros,Книги - Аудиокниги (Цифра)
 45,Libros - Audiolibros 1C,Libros,Книги - Аудиокниги 1С
 46,Libros - Literatura de negocios,Libros,Книги - Бизнес литература
-47,Libros - Comics y manga,Libros,"Книги - Комиксы, манга"
-48,Libros - Literatura informatica,Libros,Книги - Компьютерная литература
-49,Libros - Material didactico 1C,Libros,Книги - Методические материалы 1С
+47,Libros - Cómics y manga,Libros,"Книги - Комиксы, манга"
+48,Libros - Literatura informática,Libros,Книги - Компьютерная литература
+49,Libros - Material didáctico 1C,Libros,Книги - Методические материалы 1С
 50,Libros - Postales,Libros,Книги - Открытки
 51,Libros - Literatura divulgativa,Libros,Книги - Познавательная литература
-52,Libros - Guias de viaje,Libros,Книги - Путеводители
-53,Libros - Literatura de ficcion,Libros,Книги - Художественная литература
+52,Libros - Guías de viaje,Libros,Книги - Путеводители
+53,Libros - Literatura de ficción,Libros,Книги - Художественная литература
 54,Libros - Digital,Libros,Книги - Цифра
-55,Musica - CD de produccion local,Musica,Музыка - CD локального производства
-56,Musica - CD de edicion oficial,Musica,Музыка - CD фирменного производства
-57,Musica - MP3,Musica,Музыка - MP3
-58,Musica - Vinilo,Musica,Музыка - Винил
-59,Musica - Video musical,Musica,Музыка - Музыкальное видео
-60,Musica - Ediciones de regalo,Musica,Музыка - Подарочные издания
+55,Música - CD de producción local,Música,Музыка - CD локального производства
+56,Música - CD de edición oficial,Música,Музыка - CD фирменного производства
+57,Música - MP3,Música,Музыка - MP3
+58,Música - Vinilo,Música,Музыка - Винил
+59,Música - Video musical,Música,Музыка - Музыкальное видео
+60,Música - Ediciones de regalo,Música,Музыка - Подарочные издания
 61,Regalos - Merchandising,Regalos,Подарки - Атрибутика
 62,"Regalos - Gadgets, robots y deporte",Regalos,"Подарки - Гаджеты, роботы, спорт"
 63,Regalos - Peluches,Regalos,Подарки - Мягкие игрушки
@@ -70,7 +70,7 @@ item_category_id,nombre_es,grupo_es,nombre_original
 68,Regalos - Certificados y servicios,Regalos,"Подарки - Сертификаты, услуги"
 69,Regalos - Souvenirs,Regalos,Подарки - Сувениры
 70,Regalos - Souvenirs (de colgar),Regalos,Подарки - Сувениры (в навеску)
-71,"Regalos - Bolsos, albumes y alfombrillas",Regalos,"Подарки - Сумки, Альбомы, Коврики д/мыши"
+71,"Regalos - Bolsos, álbumes y alfombrillas",Regalos,"Подарки - Сумки, Альбомы, Коврики д/мыши"
 72,Regalos - Figuras,Regalos,Подарки - Фигурки
 73,Software - 1C:Empresa 8,Software,Программы - 1С:Предприятие 8
 74,Software - MAC (Digital),Software,Программы - MAC (Цифра)

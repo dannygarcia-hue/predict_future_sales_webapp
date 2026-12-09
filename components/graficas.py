@@ -357,7 +357,7 @@ def categorias_y_productos(
         rows=1,
         cols=2,
         horizontal_spacing=0.33,
-        subplot_titles=("POR CATEGORIA", "PRODUCTOS MAS VENDIDOS"),
+        subplot_titles=("POR CATEGORÍA", "PRODUCTOS MÁS VENDIDOS"),
     )
     filas = max(len(categorias), len(productos))
     alto = max(ALTURA, 30 * filas + 110)

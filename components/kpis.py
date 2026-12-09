@@ -65,9 +65,9 @@ def nota(meses: int, filas: int) -> None:
         filas: Cuantas filas del panel entran en el filtro.
     """
     st.caption(
-        f"{meses} meses y {filas:,} registros en el filtro. La variacion "
-        "compara el subconjunto filtrado con el total historico, no con "
-        "el mes anterior: sin filtros puestos es cero por definicion.".replace(
+        f"{meses} meses y {filas:,} registros en el filtro. La variación "
+        "compara el subconjunto filtrado con el total histórico, no con "
+        "el mes anterior: sin filtros puestos es cero por definición.".replace(
             ",", "\u2009"
         )
     )

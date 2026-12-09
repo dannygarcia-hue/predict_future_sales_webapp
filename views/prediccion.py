@@ -19,16 +19,16 @@ AYUDA = {
         "`predict_future_sales_api` y vuelve a intentarlo."
     ),
     api.ApiTardoDemasiado: (
-        "El API esta tardando mas de lo esperado. Si es la primera "
-        "peticion, puede estar cargando el modelo todavia."
+        "El API está tardando más de lo esperado. Si es la primera "
+        "petición, puede estar cargando el modelo todavía."
     ),
     api.DatosRechazados: (
-        "El API rechazo los datos enviados. El motivo esta arriba, tal "
-        "como lo describio el propio API."
+        "El API rechazó los datos enviados. El motivo está arriba, tal "
+        "como lo describió el propio API."
     ),
     api.RespuestaInesperada: (
-        "El API respondio algo que esta aplicacion no sabe leer. Revisa "
-        "que las dos partes esten en la misma version."
+        "El API respondió algo que esta aplicación no sabe leer. Revisa "
+        "que las dos partes estén en la misma versión."
     ),
 }
 
@@ -38,22 +38,22 @@ def dibujar() -> None:
     d = estado.obtener_datos()
 
     estilo.hero(
-        "Prediccion de ventas",
-        "Las predicciones las calcula el API, no esta aplicacion. Aqui "
-        "solo se arman las combinaciones y se ensena lo que devuelve, "
-        "junto al historico que permite juzgarlo. Noviembre de 2015 es la "
-        "prevision; cualquier mes anterior es una comprobacion contra lo "
-        "que ocurrio de verdad.",
+        "Predicción de ventas",
+        "Las predicciones las calcula el API, no esta aplicación. Aquí "
+        "solo se arman las combinaciones y se enseña lo que devuelve, "
+        "junto al histórico que permite juzgarlo. Noviembre de 2015 es la "
+        "previsión; cualquier mes anterior es una comprobación contra lo "
+        "que ocurrió de verdad.",
         [
-            ("Mes por omision", "nov 2015"),
+            ("Mes por omisión", "nov 2015"),
             ("Endpoint", f"{config.URL_API}"),
-            ("Maximo por lote", str(config.MAXIMO_DE_PARES)),
+            ("Máximo por lote", str(config.MAXIMO_DE_PARES)),
         ],
     )
 
     una, varias = st.tabs(
         [
-            "Una combinacion",
+            "Una combinación",
             f"Varias combinaciones (1 a {config.MAXIMO_DE_PARES})",
         ]
     )

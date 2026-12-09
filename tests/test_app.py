@@ -20,6 +20,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from components import formulario
+
 ESPERA = 120
 # AppTest resuelve las rutas relativas contra el archivo que la llama, que
 # aqui es `tests/`, no la raiz del repositorio.
@@ -118,7 +120,7 @@ def test_se_puede_ir_a_prediccion_y_volver():
 
     app.sidebar.button(key="ir_a_prediccion").click().run()
     assert not app.exception
-    assert titulo(app) == "Prediccion de ventas"
+    assert titulo(app) == "Predicción de ventas"
 
     app.sidebar.button(key="ir_a_dashboard").click().run()
     assert not app.exception
@@ -184,7 +186,7 @@ def test_el_formulario_arranca_en_una_combinacion_tipica():
     app.sidebar.button(key="ir_a_prediccion").click().run()
 
     assert not app.selectbox(key="una_producto").value.endswith("(0)")
-    assert app.selectbox(key="una_categoria").value == "Todas las categorias"
+    assert app.selectbox(key="una_categoria").value == formulario.TODAS
 
 
 def test_un_cero_por_ciento_no_lleva_flecha(aplicacion):

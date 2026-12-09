@@ -1,14 +1,14 @@
 """Los formularios de prediccion y sus modales (incisos 2.f y 2.g).
 
-Por que el formulario tiene dos controles y no ocho
----------------------------------------------------
-El pipeline entrenado recibe `shop_id`, `item_id` y, opcionalmente,
-`date_block_num`: todo lo demas (rezagos, medias, precio, codificaciones)
-lo deriva el por dentro a partir del historico que lleva incrustado. Pedir
-al usuario un precio o una media movil seria pedir un dato que el modelo
-ignora, y la cifra que devolviese no cambiaria al moverlo. Asi que los
-controles son los dos que de verdad entran, y lo que el modelo deducira se
-ensena al lado como lectura, no como entrada.
+Por que el formulario tiene tres controles y no ocho
+----------------------------------------------------
+El pipeline entrenado recibe `shop_id`, `item_id` y `date_block_num`:
+todo lo demas (rezagos, medias, precio, codificaciones) lo deriva el por
+dentro a partir del historico que lleva incrustado. Pedir al usuario un
+precio o una media movil seria pedir un dato que el modelo ignora, y la
+cifra que devolviese no cambiaria al moverlo. Asi que los controles son
+los tres que de verdad entran, y lo que el modelo deducira se ensena al
+lado como lectura, no como entrada.
 
 No se usa `st.form` a proposito: con un formulario, el panel de contexto no
 se actualizaria hasta pulsar el boton, y entonces dejaria de servir para lo
@@ -22,7 +22,7 @@ from components import estilo, graficas
 from core import config, formato
 from services import api, datos
 
-TODAS = "Todas las categorias"
+TODAS = "Todas las categorías"
 
 CLAVE_PARES = "varias_cuantos"
 
@@ -65,9 +65,9 @@ def _selector_de_mes(d: datos.Datos, clave: str) -> int:
         options=list(opciones),
         key=clave,
         help=(
-            "Noviembre de 2015 es el unico mes sin datos observados: es la "
-            "prevision de verdad. Cualquier mes anterior es una "
-            "comprobacion, y la aplicacion ensena al lado lo que paso en "
+            "Noviembre de 2015 es el único mes sin datos observados: es la "
+            "previsión de verdad. Cualquier mes anterior es una "
+            "comprobación, y la aplicación enseña al lado lo que pasó en "
             "realidad."
         ),
     )
@@ -88,14 +88,14 @@ def aviso_del_mes(mes: int) -> None:
         st.html(
             '<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
             "Noviembre de 2015: el primer mes sin datos observados. "
-            "Esta es la prevision.</div>"
+            "Esta es la previsión.</div>"
         )
     else:
         st.html(
             '<div class="pfs-pie" style="margin:0.9rem 0 0.5rem 0">'
-            "Mes del historico: el modelo ya lo vio al entrenarse, asi "
-            "que esto es una <b>comprobacion</b>, no una prevision. El "
-            "resultado se ensena junto a lo que ocurrio de verdad.</div>"
+            "Mes del histórico: el modelo ya lo vio al entrenarse, así "
+            "que esto es una <b>comprobación</b>, no una previsión. El "
+            "resultado se enseña junto a lo que ocurrió de verdad.</div>"
         )
 
 
@@ -159,10 +159,10 @@ def _selector_de_categoria(d: datos.Datos, clave: str) -> int | None:
         )
     )
     elegida = st.selectbox(
-        "Categoria",
+        "Categoría",
         options=[TODAS, *sorted(por_nombre)],
         key=clave,
-        help="Solo acota la lista de productos; no se envia al API.",
+        help="Solo acota la lista de productos; no se envía al API.",
     )
     return None if elegida == TODAS else por_nombre[elegida]
 
@@ -183,9 +183,9 @@ def una_combinacion(d: datos.Datos) -> dict | None:
 
     with izquierda, st.container(border=True):
         estilo.encabezado(
-            "Combinacion a predecir",
-            "Solo dos datos entran al modelo: la tienda y el producto. "
-            "La categoria acota la lista; no se envia.",
+            "Combinación a predecir",
+            "Tres datos entran al modelo: la tienda, el producto y el "
+            "mes. La categoría acota la lista; no se envía.",
         )
         por_tienda = dict(
             zip(d.tiendas["nombre_es"], d.tiendas["shop_id"], strict=False)
@@ -206,7 +206,7 @@ def una_combinacion(d: datos.Datos) -> dict | None:
         catalogo = _opciones_de_producto(d, categoria)
         etiquetas = datos.etiqueta_de_producto(catalogo)
         if not etiquetas:
-            st.warning("Esa categoria no tiene productos en el catalogo.")
+            st.warning("Esa categoría no tiene productos en el catálogo.")
             return None
         opciones = sorted(etiquetas.values())
         rotulo_tipico = etiquetas.get(producto_tipico)
@@ -261,15 +261,15 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int, mes: int) -> None:
     etiquetas = datos.etiquetas_de_mes(d.meses)
     with st.container(border=True):
         estilo.encabezado(
-            "En que se apoya el modelo",
+            "En qué se apoya el modelo",
             "El pipeline recalcula todo esto por dentro a partir del "
-            "historico. Se ensena para leer la prediccion con criterio.",
+            "histórico. Se enseña para leer la predicción con criterio.",
         )
         if not h["meses_con_venta"]:
             st.warning(
                 "Este par no tiene ventas registradas. El modelo lo "
-                "tratara como un arranque desde cero, asi que la "
-                "prediccion sera baja por construccion.",
+                "tratará como un arranque desde cero, así que la "
+                "predicción será baja por construcción.",
                 icon=":material/info:",
             )
         st.metric(
@@ -297,7 +297,7 @@ def contexto(d: datos.Datos, shop_id: int, item_id: int, mes: int) -> None:
         )
 
 
-@st.dialog("Resultado de la prediccion", width="large")
+@st.dialog("Resultado de la predicción", width="large")
 def modal_una(
     prediccion: api.Prediccion,
     titulo: str,
@@ -342,7 +342,7 @@ def modal_una(
         derecha.metric(
             "Diferencia",
             formato.decimal(prediccion.unidades - observado, 2),
-            delta_description="prediccion menos observado",
+            delta_description="predicción menos observado",
             border=True,
         )
     if contexto_del_par and meses and color:
@@ -360,7 +360,7 @@ def modal_una(
             config={"displayModeBar": False},
         )
         st.caption(
-            "El punto hueco y la linea discontinua marcan la prediccion: "
+            "El punto hueco y la línea discontinua marcan la predicción: "
             "no es un dato observado y no se dibuja como si lo fuera."
         )
     st.html(
@@ -395,8 +395,8 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
     """
     estilo.encabezado(
         "Matriz de combinaciones",
-        "Una fila por combinacion. La tienda se elige de la lista; el "
-        "producto se escribe por ID y se valida contra el catalogo antes "
+        "Una fila por combinación. La tienda se elige de la lista; el "
+        "producto se escribe por ID y se valida contra el catálogo antes "
         "de enviar nada.",
     )
     cuantos = _contador()
@@ -433,7 +433,7 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
                 min_value=0,
                 step=1,
                 required=True,
-                help="ID del producto; se valida contra el catalogo.",
+                help="ID del producto; se valida contra el catálogo.",
             ),
             # El mes va por fila y no uno solo para todo el lote: en la
             # matriz del enunciado cada columna es un par y cada fila una
@@ -441,7 +441,7 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
             COLUMNA_MES: st.column_config.SelectboxColumn(
                 options=list(meses),
                 required=True,
-                help="Nov 2015 es la prevision; el resto, comprobacion.",
+                help="Nov 2015 es la previsión; el resto, comprobación.",
             ),
         },
     )
@@ -466,9 +466,9 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
     )
     if desconocidos:
         st.error(
-            "Estos IDs de producto no estan en el catalogo: "
+            "Estos IDs de producto no están en el catálogo: "
             + ", ".join(str(v) for v in desconocidos)
-            + ". El API los rechazaria con un 422.",
+            + ". El API los rechazaría con un 422.",
             icon=":material/error:",
         )
         return None
@@ -508,7 +508,7 @@ def _contador() -> int:
         disabled=cuantos <= config.MINIMO_DE_PARES,
         on_click=_sumar,
         args=(-1,),
-        help="Quitar una combinacion",
+        help="Quitar una combinación",
     )
     mas.button(
         "+",
@@ -517,7 +517,7 @@ def _contador() -> int:
         disabled=cuantos >= config.MAXIMO_DE_PARES,
         on_click=_sumar,
         args=(1,),
-        help="Anadir una combinacion",
+        help="Añadir una combinación",
     )
     texto.markdown(f"**{cuantos}** de {config.MAXIMO_DE_PARES} combinaciones")
     return cuantos
@@ -546,7 +546,7 @@ def buscador(d: datos.Datos) -> None:
             "Parte del nombre",
             key="buscador_texto",
             placeholder="por ejemplo: FIFA, Sony, ABBYY",
-            help="Los nombres de producto estan en ruso, tal como vienen "
+            help="Los nombres de producto están en ruso, tal como vienen "
             "en los datos originales.",
         )
         categoria = _selector_de_categoria(d, "buscador_categoria")
@@ -594,7 +594,7 @@ def modal_varias(
     tabla = pd.DataFrame(
         {
             "#": range(1, len(predicciones) + 1),
-            "Combinacion": etiquetas,
+            "Combinación": etiquetas,
             "Unidades estimadas": [p.unidades for p in predicciones],
             "Estado": [p.error or "correcto" for p in predicciones],
             "Fecha y hora": [p.fecha for p in predicciones],
@@ -614,7 +614,7 @@ def modal_varias(
     if validas:
         uno, dos = st.columns(2)
         uno.metric(
-            "Promedio por combinacion",
+            "Promedio por combinación",
             formato.decimal(sum(validas) / len(validas), 2),
             border=True,
         )
@@ -626,6 +626,6 @@ def modal_varias(
     if fallidas:
         st.warning(
             f"{fallidas} de {len(predicciones)} combinaciones no se "
-            "pudieron predecir. El motivo esta en la columna Estado.",
+            "pudieron predecir. El motivo está en la columna Estado.",
             icon=":material/warning:",
         )

@@ -49,13 +49,13 @@ def dibujar(
         "Tiendas",
         options=sorted(nombre_tienda),
         placeholder="Todas las tiendas",
-        help="Sin seleccion se incluyen las 60 tiendas.",
+        help="Sin selección se incluyen las 60 tiendas.",
     )
     elegidas_cat = centro.multiselect(
-        "Categorias",
+        "Categorías",
         options=sorted(nombre_categoria),
-        placeholder="Todas las categorias",
-        help="Sin seleccion se incluyen las 84 categorias.",
+        placeholder="Todas las categorías",
+        help="Sin selección se incluyen las 84 categorías.",
     )
     desde, hasta = derecha.select_slider(
         "Periodo",

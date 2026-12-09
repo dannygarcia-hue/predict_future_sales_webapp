@@ -40,7 +40,7 @@ def dibujar(api_viva: bool) -> str:
         st.html(
             f'<div class="pfs-marca">{config.SUBTITULO}</div>'
             f'<div class="pfs-nav" style="margin-bottom:1rem">'
-            f"<b>{config.TITULO}</b>Proyecto #3 · Maestria 4T 2026</div>"
+            f"<b>{config.TITULO}</b>Proyecto #3 · Maestría 4T 2026</div>"
         )
         for pagina in config.PAGINAS:
             es_activa = pagina["clave"] == activa
@@ -50,7 +50,7 @@ def dibujar(api_viva: bool) -> str:
                     f"{pagina['frase']}</div>"
                 )
                 st.button(
-                    "Estas aqui" if es_activa else "Ver",
+                    "Estás aquí" if es_activa else "Ver",
                     key=f"ir_a_{pagina['clave']}",
                     icon=pagina["icono"],
                     type="primary" if es_activa else "secondary",

@@ -162,7 +162,7 @@ def test_tabla_de_detalle_tiene_columnas_en_espanol(
     assert list(tabla.columns) == [
         "Mes",
         "Tienda",
-        "Categoria",
+        "Categoría",
         "Producto (ID)",
         "Unidades",
         "Ingresos",
@@ -211,7 +211,7 @@ def test_par_tipico_con_panel_vacio_falla_claro():
             "item_category_id",
         ]
     )
-    with pytest.raises(ValueError, match="vacio"):
+    with pytest.raises(ValueError, match="vacío"):
         datos.par_tipico(vacio)
 
 

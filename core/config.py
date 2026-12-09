@@ -33,20 +33,20 @@ MES_MINIMO = 3
 TOPE_DE_BARRAS = 15
 
 TITULO = "Predict Future Sales"
-SUBTITULO = "Analitica y prevision de ventas"
+SUBTITULO = "Analítica y previsión de ventas"
 
 PAGINAS = (
     {
         "clave": "dashboard",
         "icono": ":material/bar_chart:",
         "nombre": "Dashboard",
-        "frase": "Analitica de las ventas historicas",
+        "frase": "Analítica de las ventas históricas",
     },
     {
         "clave": "prediccion",
         "icono": ":material/insights:",
-        "nombre": "Prediccion",
-        "frase": "Estimacion con el API, una o varias combinaciones",
+        "nombre": "Predicción",
+        "frase": "Estimación con el API, una o varias combinaciones",
     },
 )
 

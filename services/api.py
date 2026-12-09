@@ -142,7 +142,7 @@ def predecir_una(url: str, par: dict, espera: float) -> Prediccion:
         )
     except (KeyError, TypeError, ValueError) as error:
         raise RespuestaInesperada(
-            f"El API respondio 200 pero falta algo en el cuerpo: {error}"
+            f"El API respondió 200 pero falta algo en el cuerpo: {error}"
         ) from error
 
 
@@ -168,7 +168,7 @@ def predecir_varias(
     cuerpo = _pedir(f"{url}/predict_multiple_rows", pares, espera)
     if not isinstance(cuerpo, list) or len(cuerpo) != len(pares):
         raise RespuestaInesperada(
-            "El API devolvio un numero de resultados distinto del enviado"
+            "El API devolvió un número de resultados distinto del enviado"
         )
     resultados = []
     for fila in cuerpo:
@@ -207,7 +207,7 @@ def _pedir(destino: str, cuerpo, espera: float):
         respuesta = requests.post(destino, json=cuerpo, timeout=espera)
     except requests.Timeout as error:
         raise ApiTardoDemasiado(
-            f"El API no contesto en {espera:.0f} segundos"
+            f"El API no contestó en {espera:.0f} segundos"
         ) from error
     except requests.ConnectionError as error:
         raise ApiNoDisponible("No se pudo conectar con el API") from error
@@ -218,13 +218,13 @@ def _pedir(destino: str, cuerpo, espera: float):
         raise DatosRechazados(_motivo(respuesta))
     if respuesta.status_code != 200:
         raise RespuestaInesperada(
-            f"El API respondio {respuesta.status_code}: {_motivo(respuesta)}"
+            f"El API respondió {respuesta.status_code}: {_motivo(respuesta)}"
         )
     try:
         return respuesta.json()
     except ValueError as error:
         raise RespuestaInesperada(
-            "El API respondio algo que no es JSON"
+            "El API respondió algo que no es JSON"
         ) from error
 
 
@@ -248,7 +248,7 @@ def _motivo(respuesta: requests.Response) -> str:
         for item in detalle:
             sitio = [str(p) for p in item.get("loc", []) if p != "body"]
             lugar = _nombrar(sitio)
-            partes.append(f"{lugar}: {item.get('msg', 'dato invalido')}")
+            partes.append(f"{lugar}: {item.get('msg', 'dato inválido')}")
         return "; ".join(partes)
     return str(detalle)
 

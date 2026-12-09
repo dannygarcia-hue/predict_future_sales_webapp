@@ -54,7 +54,7 @@ def main() -> None:
         color = config.paleta(tema)
         figuras = {
             "1_evolucion": graficas.evolucion_mensual(
-                series["evolucion"], color, "Evolucion mensual de las ventas"
+                series["evolucion"], color, "Evolución mensual de las ventas"
             ),
             "2_tiendas": graficas.ventas_por_tienda(
                 series["tiendas"], color, "Ventas por tienda"
@@ -63,13 +63,13 @@ def main() -> None:
                 series["categorias"],
                 series["productos"],
                 color,
-                "Ventas por categoria y producto",
+                "Ventas por categoría y producto",
             ),
             "4_mapa_de_calor": graficas.mapa_de_calor(
-                series["calor"], color, "Estacionalidad por categoria"
+                series["calor"], color, "Estacionalidad por categoría"
             ),
             "5_estacionalidad": graficas.estacionalidad(
-                series["estacional"], color, "Promedio por mes del ano"
+                series["estacional"], color, "Promedio por mes del año"
             ),
             "6_prediccion_en_contexto": graficas.prediccion_en_contexto(
                 par["serie"],

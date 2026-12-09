@@ -242,7 +242,7 @@ def kpis(
             "formato": "compacto",
             "delta": variacion(unidades, unidades_total),
             "icono": ":material/shopping_cart:",
-            "nota": "frente al total historico",
+            "nota": "frente al total histórico",
             "ayuda": f"{unidades:,.0f} unidades en {n_meses} meses",
             "serie": serie_unidades,
         },
@@ -252,7 +252,7 @@ def kpis(
             "formato": "moneda_compacta",
             "delta": variacion(ingresos, ingresos_total),
             "icono": ":material/payments:",
-            "nota": "frente al total historico",
+            "nota": "frente al total histórico",
             "ayuda": f"{ingresos:,.2f} rublos",
             "serie": serie_ingresos,
         },
@@ -266,7 +266,7 @@ def kpis(
                 else None
             ),
             "icono": ":material/sell:",
-            "nota": "frente al precio medio historico",
+            "nota": "frente al precio medio histórico",
             "ayuda": "Ingresos entre unidades del subconjunto filtrado",
             "serie": serie_precio,
         },
@@ -275,7 +275,7 @@ def kpis(
             # "Moscu - CC MEGA Tioply Stan II" no cabe a tamano de cifra y
             # Streamlit lo cortaria con puntos suspensivos. El nombre
             # entero va debajo, donde si cabe.
-            "titulo": "Tienda con mas ventas",
+            "titulo": "Tienda con más ventas",
             "valor": ciudad,
             "formato": "texto",
             "delta": None,
@@ -359,7 +359,7 @@ def por_categoria(
         )
         .sort_values("unidades", ascending=False)
     )
-    return _plegar(serie, "nombre_es", tope, "Otras categorias")
+    return _plegar(serie, "nombre_es", tope, "Otras categorías")
 
 
 def top_productos(
@@ -542,14 +542,14 @@ def tabla_de_detalle(
         columns={
             "etiqueta": "Mes",
             "nombre_es_tienda": "Tienda",
-            "nombre_es_cat": "Categoria",
+            "nombre_es_cat": "Categoría",
             "item_id": "Producto (ID)",
             "unidades": "Unidades",
             "ingresos": "Ingresos",
         }
     )
     return tabla[
-        ["Mes", "Tienda", "Categoria", "Producto (ID)", "Unidades", "Ingresos"]
+        ["Mes", "Tienda", "Categoría", "Producto (ID)", "Unidades", "Ingresos"]
     ]
 
 
@@ -656,7 +656,7 @@ def par_tipico(panel: pd.DataFrame) -> tuple[int, int]:
         ValueError: Si el panel esta vacio.
     """
     if panel.empty:
-        raise ValueError("El panel esta vacio: no hay par tipico que elegir")
+        raise ValueError("El panel está vacío: no hay par típico que elegir")
 
     tienda = int(panel.groupby("shop_id")["unidades"].sum().idxmax())
     de_la_tienda = panel[panel["shop_id"] == tienda]

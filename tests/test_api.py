@@ -220,7 +220,7 @@ def test_lote_conserva_el_orden_y_los_nulos(monkeypatch):
 def test_lote_con_otro_numero_de_resultados_es_un_fallo(monkeypatch):
     """Si el API devuelve menos filas, emparejarlas seria inventar datos."""
     _responder(monkeypatch, RespuestaFalsa(200, [{"uuid": "u"}]))
-    with pytest.raises(api.RespuestaInesperada, match="numero de resultados"):
+    with pytest.raises(api.RespuestaInesperada, match="número de resultados"):
         api.predecir_varias("http://x", [{}, {}], 1.0)
 
 

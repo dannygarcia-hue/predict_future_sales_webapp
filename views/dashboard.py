@@ -60,11 +60,11 @@ def dibujar() -> None:
         "Ventas de 1C Company",
         "Treinta y cuatro meses observados, de enero de 2013 a octubre de "
         "2015. Los filtros de abajo afectan a todo lo que sigue: "
-        "indicadores, graficas y tabla.",
+        "indicadores, gráficas y tabla.",
         [
             ("Tiendas", "60"),
             ("Productos", formato.entero(len(d.productos))),
-            ("Categorias", "84"),
+            ("Categorías", "84"),
             ("Registros", formato.entero(len(d.panel))),
         ],
     )
@@ -78,7 +78,7 @@ def dibujar() -> None:
     if agregado["vacio"]:
         st.warning(
             "Ninguna venta cumple los filtros elegidos. Prueba a ampliar "
-            "el periodo o a quitar alguna categoria.",
+            "el periodo o a quitar alguna categoría.",
             icon=":material/filter_alt_off:",
         )
         return
@@ -87,12 +87,12 @@ def dibujar() -> None:
     kpis.dibujar(agregado["kpis"])
     kpis.nota(agregado["meses"], agregado["filas"])
 
-    estilo.seccion("Evolucion en el tiempo")
+    estilo.seccion("Evolución en el tiempo")
     with tarjeta(
-        "Evolucion mensual",
+        "Evolución mensual",
         "Unidades e ingresos en paneles separados, nunca sobre un doble "
-        "eje: sus escalas no son comparables y el cruce de dos lineas "
-        "asi no significaria nada.",
+        "eje: sus escalas no son comparables y el cruce de dos líneas "
+        "así no significaría nada.",
     ):
         st.plotly_chart(
             graficas.evolucion_mensual(agregado["por_mes"], color), **GRAFICA
@@ -100,8 +100,8 @@ def dibujar() -> None:
 
     with tarjeta(
         "Estacionalidad",
-        "Promedio de cada mes del ano sobre los anos disponibles, no la "
-        "suma: responde cuanto vende un diciembre, no cuanto vendieron "
+        "Promedio de cada mes del año sobre los años disponibles, no la "
+        "suma: responde cuánto vende un diciembre, no cuánto vendieron "
         "todos los diciembres juntos.",
     ):
         st.plotly_chart(
@@ -109,7 +109,7 @@ def dibujar() -> None:
             **GRAFICA,
         )
 
-    estilo.seccion("Donde y que se vende")
+    estilo.seccion("Dónde y qué se vende")
     with tarjeta(
         "Ventas por tienda",
         "Las quince primeras; el resto se agrupa en una barra gris al "
@@ -121,9 +121,9 @@ def dibujar() -> None:
         )
 
     with tarjeta(
-        "Categorias y productos",
+        "Categorías y productos",
         "La misma pregunta a dos niveles de detalle. Los nombres de "
-        "producto estan en ruso, como en los datos originales, con su ID "
+        "producto están en ruso, como en los datos originales, con su ID "
         "al lado.",
     ):
         st.plotly_chart(
@@ -134,10 +134,10 @@ def dibujar() -> None:
         )
 
     with tarjeta(
-        "Estacionalidad por categoria",
-        "Cada fila esta normalizada a su propio mejor mes, asi que el "
-        "color dice *cuando* vende cada categoria, no cuanto. Para el "
-        "cuanto esta la grafica de barras de arriba.",
+        "Estacionalidad por categoría",
+        "Cada fila está normalizada a su propio mejor mes, así que el "
+        "color dice *cuándo* vende cada categoría, no cuánto. Para el "
+        "cuánto está la gráfica de barras de arriba.",
     ):
         if agregado["mapa_de_calor"].empty:
             st.plotly_chart(
@@ -182,7 +182,7 @@ def detalle(agregado: dict) -> None:
             },
         )
         st.caption(
-            "Se ensenan las filas de mayor venta, hasta 2 000. La "
-            "descarga de la tabla completa esta en el menu de la esquina "
+            "Se enseñan las filas de mayor venta, hasta 2 000. La "
+            "descarga de la tabla completa está en el menú de la esquina "
             "superior derecha de la propia tabla."
         )
