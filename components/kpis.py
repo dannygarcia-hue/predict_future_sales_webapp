@@ -67,10 +67,13 @@ def nota(meses: int, filas: int) -> None:
         meses: Cuantos meses distintos entran en el filtro.
         filas: Cuantas filas del panel entran en el filtro.
     """
+    # El separador de miles se aplica **solo al numero**. Aplicarlo
+    # a la frase entera, que es lo que se hacia antes, se llevaba
+    # por delante todas sus comas: "con el total historico no con
+    # el mes anterior".
     st.caption(
-        f"{meses} meses y {filas:,} registros en el filtro. La variación "
-        "compara el subconjunto filtrado con el total histórico, no con "
-        "el mes anterior: sin filtros puestos es cero por definición.".replace(
-            ",", "\u2009"
-        )
+        f"{meses} meses y {formato.entero(filas)} registros en el "
+        "filtro. La variación compara el subconjunto filtrado con "
+        "el total histórico, no con el mes anterior: sin filtros "
+        "puestos es cero por definición."
     )

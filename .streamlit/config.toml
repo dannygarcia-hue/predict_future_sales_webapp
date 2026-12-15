@@ -108,3 +108,8 @@ borderColor = "#303030"
 [server]
 headless = true
 port = 8501
+
+[client]
+# Sin el boton "Deploy" ni el menu de desarrollo: no pintan nada en una
+# entrega academica y salian en todas las capturas y en el video.
+toolbarMode = "minimal"

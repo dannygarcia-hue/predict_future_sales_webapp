@@ -137,6 +137,15 @@ def _hoja(c: dict) -> str:
     font-variant-numeric: tabular-nums;
 }}
 
+/* La etiqueta de un indicador se parte en dos lineas en vez de cortarse
+   con puntos suspensivos. Con cinco tarjetas en la fila, "Ventas
+   mensuales promedio" no cabe de una. */
+[data-testid="stMetricLabel"] p {{
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+}}
+
 /* --------------------------------------------------- cabecera de pagina */
 .pfs-hero {{
     margin: 0 0 1.6rem 0;

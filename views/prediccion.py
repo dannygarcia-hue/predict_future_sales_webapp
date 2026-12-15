@@ -134,7 +134,10 @@ def _etiqueta(d: datos.Datos, cuerpo: dict) -> str:
     producto = datos.etiqueta_de_producto(d.productos).get(
         cuerpo["item_id"], str(cuerpo["item_id"])
     )
-    return f"{tienda} &middot; {producto}"
+    # El separador va como caracter, no como entidad HTML: esta
+    # etiqueta se ensena tanto dentro de un st.html como en una celda
+    # de tabla, y una celda no interpreta HTML.
+    return f"{tienda} · {producto}"
 
 
 def _fallo(error: api.ErrorDeApi) -> None:

@@ -418,6 +418,10 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
             COLUMNA_MES: [mes_inicial] * cuantos,
         }
     )
+    # Las filas se numeran desde 1, no desde 0: el enunciado llama a los
+    # pares "Par 1", "Par 2", y un cero de indice de pandas asomando en
+    # la pantalla es ruido de implementacion.
+    inicial.index = range(1, cuantos + 1)
     editada = st.data_editor(
         inicial,
         num_rows="fixed",

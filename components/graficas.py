@@ -67,6 +67,11 @@ def _base(
     """
     fig.update_layout(
         height=altura,
+        # Separadores en espanol: coma decimal y espacio fino para los
+        # miles. Por omision Plotly escribe "1.5" y "1,234", que en
+        # espanol se leen como otra cifra. Afecta a los ejes y a todos
+        # los hover a la vez.
+        separators=",\u2009",
         margin=MARGEN_TITULADO if titulo else MARGEN,
         paper_bgcolor=color["superficie"],
         plot_bgcolor=color["superficie"],
