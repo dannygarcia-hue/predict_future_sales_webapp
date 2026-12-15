@@ -29,7 +29,7 @@ streamlit run app.py
 Queda en <http://localhost:8501>.
 
 Con `make` instalado hay atajos: `make servir`, `make probar`, `make lint`,
-`make figuras`.
+`make figuras`, `make capturas`.
 
 ### El API
 
@@ -271,6 +271,30 @@ make figuras     # deja 12 PNG en revision/, las 6 gráficas × 2 temas
 Ese paso encontró tres defectos reales que ninguna prueba habría visto:
 la barra «Otras» dominando la escala, los nombres de producto invadiendo
 el panel contiguo y el mapa de calor plano.
+
+### Mirar la aplicación entera
+
+Las figuras en PNG salen del renderizador, no del navegador: se exportan
+más anchas que el sitio donde acaban viviendo, así que un recorte dentro
+del modal no aparece ahí. Para ver lo que ve el usuario:
+
+```bash
+make capturas                 # los dos temas
+make capturas ARGS=claro      # solo uno
+make capturas ARGS=error      # el dashboard con el API caído
+```
+
+Eso abre Chromium contra la aplicación levantada, recorre el dashboard y
+las dos predicciones y deja los PNG en `capturas/`, que es a la vez la
+evidencia del entregable 3. Requiere `make servir` en marcha (y el API,
+salvo para `error`) y, una sola vez, `python -m playwright install
+chromium`.
+
+Mirar esas capturas encontró seis defectos más que el PNG no enseñaba:
+el botón «Deploy» de Streamlit, dos etiquetas de indicador cortadas, una
+coma comida en el pie de los indicadores, los separadores de miles en
+inglés dentro de las gráficas, un `&middot;` crudo en la tabla del lote y
+las filas de la matriz numeradas desde cero.
 
 ---
 

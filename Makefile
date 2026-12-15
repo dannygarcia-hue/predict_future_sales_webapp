@@ -7,7 +7,7 @@
 ENTORNO = env_predict_future_sales_webapp
 EJECUTAR = conda run -n $(ENTORNO) --no-capture-output
 
-.PHONY: ayuda instalar servir probar lint formato figuras
+.PHONY: ayuda instalar servir probar lint formato figuras capturas
 
 ayuda:
 	@echo "instalar  - instala las dependencias fijadas en requirements.txt"
@@ -16,6 +16,7 @@ ayuda:
 	@echo "lint      - revisa estilo y formato sin modificar nada"
 	@echo "formato   - aplica el formato"
 	@echo "figuras   - exporta las graficas a PNG para revisarlas a ojo"
+	@echo "capturas  - toma las capturas del entregable 3 (pide API y webapp en marcha)"
 
 instalar:
 	$(EJECUTAR) pip install -r requirements.txt
@@ -35,3 +36,6 @@ formato:
 
 figuras:
 	$(EJECUTAR) python -m scripts.exportar_figuras
+
+capturas:
+	$(EJECUTAR) python -m scripts.capturar $(ARGS)
