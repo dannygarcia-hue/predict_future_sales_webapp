@@ -40,12 +40,48 @@ def test_variacion_signo():
     assert datos.variacion(50.0, 100.0) == pytest.approx(-50.0)
 
 
-def test_kpis_son_cuatro_y_el_ultimo_no_lleva_variacion(panel, tiendas):
+def test_kpis_son_los_cuatro_del_enunciado_mas_el_precio(panel, tiendas):
+    """Los cuatro del inciso 2.d.iii van primero, en su orden.
+
+    El quinto es un anadido nuestro y por eso va al final: quien compare
+    la pantalla con el enunciado encuentra los cuatro seguidos.
+    """
+    k = datos.kpis(panel, panel, tiendas)
+    assert [i["titulo"] for i in k] == [
+        "Unidades vendidas",
+        "Ingresos",
+        "Ventas mensuales promedio",
+        "Tienda con más ventas",
+        "Precio medio por unidad",
+    ]
+
+
+def test_el_indicador_categorico_no_lleva_variacion(panel, tiendas):
     """El indicador categorico no inventa un porcentaje de variacion."""
     k = datos.kpis(panel, panel, tiendas)
-    assert len(k) == 4
-    assert k[-1]["formato"] == "texto"
-    assert k[-1]["delta"] is None
+    assert k[3]["formato"] == "texto"
+    assert k[3]["delta"] is None
+
+
+def test_el_promedio_mensual_es_la_media_de_su_propia_serie(panel, tiendas):
+    """La minigrafica y la cifra cuentan lo mismo.
+
+    Es la correspondencia que hace legible la tarjeta: la media de la
+    curva de abajo **es** el numero de arriba.
+    """
+    promedio = next(
+        i
+        for i in datos.kpis(panel, panel, tiendas)
+        if i["titulo"] == "Ventas mensuales promedio"
+    )
+    serie = promedio["serie"]
+    assert promedio["valor"] == pytest.approx(sum(serie) / len(serie))
+
+
+def test_el_total_es_el_final_de_su_propia_serie(panel, tiendas):
+    """La serie del total acumula, asi que termina en el total."""
+    total = datos.kpis(panel, panel, tiendas)[0]
+    assert total["valor"] == pytest.approx(total["serie"][-1])
 
 
 def test_kpis_sin_filtrar_no_tienen_variacion(panel, tiendas):
@@ -57,7 +93,7 @@ def test_kpis_sin_filtrar_no_tienen_variacion(panel, tiendas):
 def test_kpis_con_panel_vacio_no_rompen(panel, tiendas):
     """Un filtro sin resultados no revienta el calculo de indicadores."""
     k = datos.kpis(panel.head(0), panel, tiendas)
-    assert k[-1]["valor"] == "sin datos"
+    assert k[3]["valor"] == "sin datos"
 
 
 def test_por_mes_ordena_en_el_tiempo(panel, meses):
@@ -216,7 +252,7 @@ def test_par_tipico_con_panel_vacio_falla_claro():
 
 
 def test_cada_indicador_trae_su_propia_serie(panel, tiendas):
-    """Cuatro minigraficas distintas, no la misma curva repetida.
+    """Cinco minigraficas distintas, no la misma curva repetida.
 
     Dos tarjetas con la misma curva debajo se leen como un error de la
     aplicacion, aunque las cifras de arriba sean correctas.
@@ -246,7 +282,7 @@ def test_el_indicador_de_tienda_lider_cabe_en_la_tarjeta(panel, tiendas):
     lo cortaria con puntos suspensivos. El nombre completo va en la linea
     de debajo, donde si cabe.
     """
-    lider = datos.kpis(panel, panel, tiendas)[-1]
+    lider = datos.kpis(panel, panel, tiendas)[3]
     assert lider["valor"] in set(tiendas["ciudad"])
     assert lider["nota"].startswith(
         tiendas.set_index("shop_id").loc[1, "nombre_es"]

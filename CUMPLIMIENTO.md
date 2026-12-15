@@ -16,7 +16,7 @@ motivo está explicado abajo, no escondido en la tabla.
 | 2.c | Menú lateral de dos tarjetas con ícono, nombre y frase | `components/menu.py` | ✅ |
 | 2.d.i | No subir `sales_train.csv`; agregado ligero con caché | `data/` (8,5 MB), `core/estado.py` | ✅ |
 | 2.d.ii | Tres filtros en fila horizontal | `components/filtros.py` | ✅ |
-| 2.d.iii | Cuatro KPIs con variación porcentual | `components/kpis.py`, `services/datos.py:kpis`; cada uno con su propia serie | ✅ |
+| 2.d.iii | Los cuatro KPIs que enumera el inciso, con variación porcentual | `components/kpis.py`, `services/datos.py:kpis`: unidades vendidas, ingresos, **ventas mensuales promedio** y tienda con más ventas, en ese orden; cada uno con su propia serie. El precio medio va de quinto, como añadido | ✅ |
 | 2.d.iv.1 | Evolución mensual | `graficas.evolucion_mensual` | ✅ |
 | 2.d.iv.2 | Ventas por tienda, barras ordenadas | `graficas.ventas_por_tienda` | ✅ |
 | 2.d.iv.3 | Ventas por categoría y productos más vendidos | `graficas.categorias_y_productos` | ✅ |
@@ -114,7 +114,7 @@ se muestre con su identificador.
 
 ```bash
 make lint        # ruff check + ruff format --check
-make probar      # 106 pruebas
+make probar      # 109 pruebas
 make figuras     # 12 PNG en revision/ para mirar las gráficas
 ```
 

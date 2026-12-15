@@ -71,13 +71,13 @@ def test_el_dashboard_es_la_pagina_inicial(aplicacion):
     assert titulo(aplicacion) == "Ventas de 1C Company"
 
 
-def test_el_dashboard_dibuja_los_cuatro_indicadores(aplicacion):
-    """Los cuatro KPIs del inciso 2.d.iii estan presentes."""
-    assert len(aplicacion.metric) == 4
+def test_el_dashboard_dibuja_los_indicadores(aplicacion):
+    """Los cuatro KPIs del inciso 2.d.iii, mas el precio medio."""
+    assert len(aplicacion.metric) == 5
 
 
 def test_cada_indicador_lleva_su_propia_minigrafica(aplicacion):
-    """Cuatro series distintas, no la misma curva repetida.
+    """Cinco series distintas, no la misma curva repetida.
 
     Dos tarjetas con la misma curva debajo se leen como un error de la
     aplicacion, aunque las cifras de arriba sean correctas.

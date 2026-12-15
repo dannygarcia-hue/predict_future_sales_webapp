@@ -1,4 +1,7 @@
-"""La fila de cuatro indicadores del dashboard (inciso 2.d.iii).
+"""La fila de indicadores del dashboard (inciso 2.d.iii).
+
+Son cinco: los cuatro que enumera el inciso y el precio medio, que es un
+anadido nuestro.
 
 Cada tarjeta sigue el contrato de una figura estadistica: rotulo, cifra,
 variacion con su referencia dicha en palabras, y una minigrafica de la
@@ -56,7 +59,7 @@ def dibujar(indicadores: list[dict]) -> None:
 def nota(meses: int, filas: int) -> None:
     """Explica, debajo de la fila, contra que se compara la variacion.
 
-    Sin esta linea, un "0,0 %" en las cuatro tarjetas parece un fallo. Es
+    Sin esta linea, un "0,0 %" en todas las tarjetas parece un fallo. Es
     lo correcto cuando no hay filtros puestos -- el total comparado
     consigo mismo no se desvia -- pero eso hay que decirlo.
 

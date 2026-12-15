@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from core import formato
+
 MESES_DEL_ANIO = [
     "ene",
     "feb",
@@ -175,13 +177,23 @@ def variacion(parcial: float, total: float) -> float | None:
 def kpis(
     filtrado: pd.DataFrame, total: pd.DataFrame, tiendas: pd.DataFrame
 ) -> list[dict]:
-    """Calcula los cuatro indicadores de la cabecera.
+    """Calcula los indicadores de la cabecera.
+
+    Los cuatro primeros son los que enumera el inciso 2.d.iii: unidades
+    vendidas, ingresos, ventas mensuales promedio y tienda con mas ventas.
+    El quinto, el precio medio por unidad, es un anadido nuestro: explica
+    buena parte del movimiento de los ingresos cuando las unidades apenas
+    se mueven.
 
     Cada uno lleva, ademas del valor y su variacion, **su propia serie
-    mensual** para la minigrafica de la tarjeta. Son cuatro series
-    distintas a proposito: dos tarjetas con la misma curva debajo se leen
-    como un error de la aplicacion, aunque las cifras de arriba sean
-    correctas.
+    mensual** para la minigrafica de la tarjeta. Son cinco series distintas
+    a proposito: dos tarjetas con la misma curva debajo se leen como un
+    error de la aplicacion, aunque las cifras de arriba sean correctas.
+
+    Cada serie guarda ademas una relacion exacta con su cifra: la del total
+    acumula, asi que **termina** en el total; la del promedio mensual es la
+    serie mensual, asi que su **media** es el promedio. Esa correspondencia
+    es la que hace que la minigrafica se pueda leer sin leyenda.
 
     El cuarto es categorico, asi que en vez de una variacion ensena el peso
     de la tienda lider sobre el total filtrado: un porcentaje de variacion
@@ -205,8 +217,11 @@ def kpis(
 
     unidades_total = float(total["unidades"].sum())
     ingresos_total = float(total["ingresos"].sum())
+    meses_total = int(total["date_block_num"].nunique()) or 1
     precio = ingresos / unidades if unidades else None
     precio_total = ingresos_total / unidades_total if unidades_total else None
+    mensual_medio = unidades / n_meses
+    mensual_medio_total = unidades_total / meses_total
 
     mensual = (
         filtrado.groupby("date_block_num")
@@ -214,6 +229,7 @@ def kpis(
         .sort_index()
     )
     serie_unidades = [float(v) for v in mensual["unidades"]]
+    serie_acumulada = [float(v) for v in mensual["unidades"].cumsum()]
     serie_ingresos = [float(v) for v in mensual["ingresos"]]
     serie_precio = [
         float(i / u) if u else 0.0
@@ -244,7 +260,7 @@ def kpis(
             "icono": ":material/shopping_cart:",
             "nota": "frente al total histórico",
             "ayuda": f"{unidades:,.0f} unidades en {n_meses} meses",
-            "serie": serie_unidades,
+            "serie": serie_acumulada,
         },
         {
             "titulo": "Ingresos",
@@ -256,6 +272,39 @@ def kpis(
             "ayuda": f"{ingresos:,.2f} rublos",
             "serie": serie_ingresos,
         },
+        {
+            "titulo": "Ventas mensuales promedio",
+            "valor": mensual_medio,
+            "formato": "compacto",
+            "delta": variacion(mensual_medio, mensual_medio_total),
+            "icono": ":material/calendar_month:",
+            "nota": "frente al promedio mensual histórico",
+            "ayuda": (
+                f"{unidades:,.0f} unidades repartidas en {n_meses} meses"
+            ),
+            "serie": serie_unidades,
+        },
+        {
+            # El valor es la ciudad y no el nombre completo de la tienda:
+            # "Moscu - CC MEGA Tioply Stan II" no cabe a tamano de cifra y
+            # Streamlit lo cortaria con puntos suspensivos. El nombre
+            # entero va debajo, donde si cabe.
+            "titulo": "Tienda con más ventas",
+            "valor": ciudad,
+            "formato": "texto",
+            "delta": None,
+            "icono": ":material/storefront:",
+            "nota": (
+                f"{lider} · {formato.decimal(peso, 1)} % de las unidades"
+                if peso is not None
+                else "sin datos en el filtro"
+            ),
+            "ayuda": lider,
+            "serie": serie_tiendas,
+        },
+        # Quinto, fuera de los cuatro que enumera el enunciado: el precio
+        # medio explica buena parte del movimiento de los ingresos cuando
+        # las unidades apenas se mueven, y sin el ese cruce no se ve.
         {
             "titulo": "Precio medio por unidad",
             "valor": precio,
@@ -269,24 +318,6 @@ def kpis(
             "nota": "frente al precio medio histórico",
             "ayuda": "Ingresos entre unidades del subconjunto filtrado",
             "serie": serie_precio,
-        },
-        {
-            # El valor es la ciudad y no el nombre completo de la tienda:
-            # "Moscu - CC MEGA Tioply Stan II" no cabe a tamano de cifra y
-            # Streamlit lo cortaria con puntos suspensivos. El nombre
-            # entero va debajo, donde si cabe.
-            "titulo": "Tienda con más ventas",
-            "valor": ciudad,
-            "formato": "texto",
-            "delta": None,
-            "icono": ":material/storefront:",
-            "nota": (
-                f"{lider} · {peso:.1f} % de las unidades"
-                if peso is not None
-                else "sin datos en el filtro"
-            ),
-            "ayuda": lider,
-            "serie": serie_tiendas,
         },
     ]
 

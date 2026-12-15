@@ -60,9 +60,12 @@ En Windows, `copy .env.ejemplo .env` y ajustar ahí. `.env` no se versiona.
 - **Tres filtros en una fila**: tiendas, categorías y rango de meses. Los
   multiselect vacíos significan «todas»; obligar a marcar sesenta tiendas
   para ver el total no tendría sentido.
-- **Cuatro indicadores** con su variación respecto al total histórico y
-  **su propia minigráfica**: unidades, ingresos, precio medio por unidad y
-  tienda líder. Las cuatro series son distintas a propósito — dos tarjetas
+- **Cinco indicadores** con su variación respecto al total histórico y
+  **su propia minigráfica**: los cuatro que enumera el inciso 2.d.iii
+  —unidades vendidas, ingresos, ventas mensuales promedio y tienda con más
+  ventas— y, al final, el precio medio por unidad, que es un añadido
+  nuestro: explica buena parte del movimiento de los ingresos cuando las
+  unidades apenas se mueven. Las cinco series son distintas a propósito — dos tarjetas
   con la misma curva debajo se leen como un error de la aplicación, aunque
   las cifras de arriba sean correctas, y hay una prueba que lo vigila. El
   cuarto es categórico, así que en vez de una variación enseña el peso de
@@ -165,7 +168,7 @@ views/
   prediccion.py        la página de predicción
 scripts/
   exportar_figuras.py  exporta las gráficas a PNG para revisarlas
-tests/                 106 pruebas
+tests/                 109 pruebas
 data/                  los cinco archivos del agregado
 ```
 
@@ -358,7 +361,7 @@ que ver con lo que se pidió.
 ## Pruebas
 
 ```bash
-make probar      # 106 pruebas
+make probar      # 109 pruebas
 ```
 
 Tres niveles:

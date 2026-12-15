@@ -98,7 +98,7 @@ def porcentaje(valor: float | None, cifras: int = 1) -> str | None:
 def compacto(valor: float | None, unidad: str = "") -> str:
     """Abrevia una cifra grande para que quepa en una tarjeta.
 
-    Una tarjeta de indicador tiene un cuarto del ancho de la pagina y la
+    Una tarjeta de indicador tiene un quinto del ancho de la pagina y la
     cifra va a tamano de figura: diez digitos no caben, y lo que hace
     Streamlit cuando no caben es cortarlos con puntos suspensivos, que es
     el peor final posible para un numero.
