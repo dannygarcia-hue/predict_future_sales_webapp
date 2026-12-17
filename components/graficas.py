@@ -539,8 +539,9 @@ def prediccion_en_contexto(
     se lee de inmediato.
 
     El punto predicho **no se dibuja como los observados**: va en otro
-    color, hueco, y unido por una linea discontinua. Dibujarlo igual que
-    el resto diria que es un dato medido, y no lo es.
+    color, en un circulo vacio, y unido por una linea discontinua.
+    Dibujarlo igual que el resto diria que es un dato medido, y no lo
+    es.
 
     Args:
         historial: Unidades observadas, mes a mes.
@@ -550,7 +551,7 @@ def prediccion_en_contexto(
         color: Paleta del tema activo.
         observado: Unidades reales de ese mes, cuando el mes pertenece al
             historico. Se dibuja **relleno**, como el resto de los datos
-            medidos, para que la diferencia con el punto hueco de la
+            medidos, para que la diferencia con el circulo vacio de la
             prediccion sea la distancia entre las dos marcas y no haya que
             leer ninguna leyenda para entenderla.
 

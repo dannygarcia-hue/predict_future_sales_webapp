@@ -360,7 +360,8 @@ def modal_una(
             config={"displayModeBar": False},
         )
         st.caption(
-            "El punto hueco y la línea discontinua marcan la predicción: "
+            "El círculo vacío y la línea discontinua marcan la "
+            "predicción: "
             "no es un dato observado y no se dibuja como si lo fuera."
         )
     st.html(

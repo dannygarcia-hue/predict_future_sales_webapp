@@ -87,8 +87,8 @@ del modelo, y el mes es una de ellas. Cada una termina en un modal con la predic
 El modal de una combinación no enseña la cifra sola: la dibuja **al final
 de la serie histórica de ese par**. Un número suelto no se puede juzgar —
 0,46 unidades es mucho o poco según lo que venía pasando— y puesto al final
-de su curva se lee solo. El punto predicho va hueco y unido por una línea
-discontinua: dibujarlo igual que los observados diría que es un dato
+de su curva se lee solo. El punto predicho va en un círculo vacío,
+unido por una línea discontinua: dibujarlo igual que los observados diría que es un dato
 medido, y no lo es.
 
 ---
@@ -139,7 +139,7 @@ Pedir un mes pasado tiene sentido precisamente porque se sabe lo que
 ocurrió: el modal enseña la predicción, **el valor observado** y la
 diferencia entre los dos, y la gráfica dibuja los dos puntos en el mismo
 sitio —el observado relleno, como todos los datos medidos; el predicho
-hueco—. Así la distancia entre las dos marcas *es* el error, sin tener que
+en un círculo vacío—. Así la distancia entre las dos marcas *es* el error, sin tener que
 leer ninguna leyenda.
 
 ---
