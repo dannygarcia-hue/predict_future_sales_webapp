@@ -618,7 +618,7 @@ def prediccion_en_contexto(
                     "line": {"width": ANILLO, "color": color["superficie"]},
                 },
                 text=[f"{_compacto(observado)}  "],
-                textposition="middle left",
+                textposition="top left",
                 textfont={"color": color["tinta_suave"], "size": 11},
                 cliponaxis=False,
                 hovertemplate=(

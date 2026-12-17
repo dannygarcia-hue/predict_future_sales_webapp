@@ -440,7 +440,7 @@ def varias_combinaciones(d: datos.Datos) -> list[dict] | None:
                 required=True,
                 help="ID del producto; se valida contra el catálogo.",
             ),
-            # El mes va por fila y no uno solo para todo el lote: en la
+            # El mes va por fila y no uno solo para todas: en la
             # matriz del enunciado cada columna es un par y cada fila una
             # variable del modelo, y el mes es una de ellas.
             COLUMNA_MES: st.column_config.SelectboxColumn(
@@ -574,11 +574,12 @@ def buscador(d: datos.Datos) -> None:
         )
 
 
-@st.dialog("Resultados del lote", width="large")
+@st.dialog("Resultados de varias combinaciones", width="large")
 def modal_varias(
     predicciones: list[api.Prediccion], etiquetas: list[str]
 ) -> None:
-    """Modal con la tabla de resultados del lote (inciso 2.f.iv).
+    """Modal con la tabla de resultados de varias combinaciones
+    (inciso 2.f.iv).
 
     Args:
         predicciones: Lo que devolvio el API, en el orden enviado.
