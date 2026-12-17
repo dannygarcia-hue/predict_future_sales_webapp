@@ -36,6 +36,18 @@ ALTO_LARGO = 3400
 
 ESPERA = 120_000
 
+# El par de la demostracion, elegido porque su comprobacion contra lo
+# observado sale bien: en sep 2014 el modelo predice 11.50 y de verdad se
+# vendieron 11. El par por omision del formulario no sirve para eso:
+# predice 0.45 contra 0.00 observados, y una captura que ensene "0,45
+# contra 0,00" no demuestra que el modelo acierte ni que falle.
+#
+# Se busca por un trozo de texto que solo case con la opcion buscada. El
+# buscador de Streamlit filtra por la etiqueta entera, asi que "25" cae
+# en cualquier ID que lo contenga y "2808" casa antes con el 12808.
+TIENDA_DEMO = "Atrium"  # Moscu - CCO Atrium (25)
+PRODUCTO_DEMO = "(2808)"  # Diablo III [PC, Jewel] (2808)
+
 
 def esperar(pagina: Page, pausa: int = 1500) -> None:
     """Espera a que Streamlit termine de dibujar.
@@ -183,6 +195,8 @@ def prediccion_una(pagina: Page, tema: str) -> None:
     """
     abrir(pagina)
     pulsar(pagina, "ir_a_prediccion", 2500)
+    elegir(pagina, "una_tienda", TIENDA_DEMO)
+    elegir(pagina, "una_producto", PRODUCTO_DEMO)
     guardar(pagina, "4_formulario_una", tema)
 
     pulsar(pagina, "una_enviar", 2500)

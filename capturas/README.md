@@ -40,6 +40,18 @@ La de `10_error_sin_api` se toma aparte, porque necesita el API
 make capturas ARGS=error      # con el API caído a propósito
 ```
 
+## Por qué las tres de «una combinación» usan un par concreto
+
+Las capturas 4, 5 y 6 eligen **Moscú – CCO Atrium (25) · Diablo III [PC, Jewel]
+(2808)** en vez de quedarse con el par por omisión del formulario. El motivo está en la
+6: es la que compara la predicción con lo que ocurrió de verdad, y el par por omisión
+predice 0,45 para sep 2014 contra **0,00 observados**. Una captura que enseñe «0,45 contra
+0,00» no demuestra que el modelo acierte ni que falle. El par elegido predice **11,50
+contra 11,00 observados**.
+
+El script lo busca por «Atrium» y por «(2808)», con paréntesis: `2808` casaría antes con
+el producto 12808.
+
 ## Por qué la matriz enseña cinco veces el mismo par
 
 El inciso 2.f.iii dice que el botón **+** «agrega un par típico al final»,
